@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/doctor_template :: layout('panel/patient_meal_plan')}">
+<th:block th:fragment="title">Hasta Yemek Planı - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <link rel="stylesheet" th:href="@{/css/doctor-diet.css}">
+    </th:block>
+<th:block th:fragment="header-text">
+        <h2>Danışan Yemek Takibi</h2>
+        <p>Hastalarınızın diyetisyen tarafından hazırlanan beslenme planlarını görüntüleyin</p>
+    </th:block>
+<th:block th:fragment="header-right">
+        <a class="btn-back" th:href="@{/panel/doctor_dashboard}">
+            <i class="fas fa-arrow-left"></i> Geri Dön
+        </a>
+    </th:block>
+<th:block th:fragment="content">
+        <div class="panel" style="animation-delay:0.1s;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="stripe stripe-cyan"></span>
+                    Danışan Seçin
+                </div>
+                <span style="font-size:0.75rem;color:#94a3b8;font-weight:600;"><span th:text="${@doctorService.myPatients.size()}"></span> hasta</span>
+            </div>
+
+            <div class="patient-grid">
+                <form id="patientForm" method="post" th:action="@{/panel/patient_meal_plan}">
+                    <th:block th:each="h : ${@doctorService.myPatients}">
+                        <a th:class="|patient-kart ${@mealService.selectedPatient != null and @mealService.selectedPatient.id == h.id ? 'secili' : ''}|" th:href="@{/panel/patient_meal_plan(patientId=${h.id})}">
+                            <div class="patient-avatar"><span th:text="${h.username.substring(0,1).toUpperCase()}"></span></div>
+                            <div>
+                                <div class="patient-adi"><span th:text="${h.username}"></span></div>
+                                <div class="patient-tc"><i class="fas fa-id-card me-1"></i><span th:text="${h.tcNo}"></span></div>
+                            </div>
+                            <th:block th:if="${@mealService.selectedPatient != null and @mealService.selectedPatient.id == h.id}">
+                                <i class="fas fa-check-circle check-ico"></i>
+                            </th:block>
+
+                        </a>
+                    </th:block>
+                </form>
+            </div>
+
+            <th:block th:if="${(#lists.isEmpty(@doctorService.myPatients))}">
+                <div class="empty-state"><i class="fas fa-user-slash"></i><p>Kayıtlı hasta bulunamadı</p></div>
+            </th:block>
+        </div>
+
+        <div id="mealList">
+            <th:block th:if="${!(@mealService.selectedPatient == null)}">
+                <div class="panel" style="animation-delay:0.2s;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="stripe stripe-green"></span>
+                            <span th:text="${@mealService.selectedPatient.username}"></span> — Diyet Çizelgesi
+                        </div>
+                        <span style="background:#dcfce7;color:#15803d;border-radius:20px;padding:4px 12px;font-size:0.72rem;font-weight:700;">
+                            Görüntüleme Modu
+                        </span>
+                    </div>
+
+                    <th:block th:if="${!(#lists.isEmpty(@mealService.mealList))}">
+                        <th:block th:each="y : ${@mealService.mealList}">
+                            <div class="day-separator">
+                                <span class="day-dot"></span>
+                                <i class="fas fa-calendar-alt me-1"></i><span th:text="${y.day}"></span>
+                            </div>
+                            <div class="yemek-row">
+                                <div class="oday-ico"><i class="fas fa-utendeletes"></i></div>
+                                <div>
+                                    <div class="oday-adi"><span th:text="${y.mealName}"></span></div>
+                                    <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                                </div>
+                                <span class="tag-green"><i class="fas fa-check-double me-1"></i>Diyetisyen Kayıtlı</span>
+                            </div>
+                        </th:block>
+                    </th:block>
+
+                    <th:block th:if="${(#lists.isEmpty(@mealService.mealList))}">
+                        <div class="empty-state">
+                            <i class="fas fa-salad"></i>
+                            <p>Henüz beslenme planı girilmemiş</p>
+                            <small>Diyetisyen bu hasta için plan oluşturduğunda burada görünecek.</small>
+                        </div>
+                    </th:block>
+
+                    <div class="info-bar">
+                        <i class="fas fa-info-circle"></i>
+                        Bu liste diyetisyen tarafından güncellenmektedir. Doktor portalı üzerinden yalnızca bilgilendirme amaçlı görüntülenir.
+                    </div>
+                </div>
+            </th:block>
+        </div>
+    </th:block>
+<th:block th:fragment="extra-js">
+        <script th:src="@{/js/doctor-diet.js}"></script>
+    </th:block>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/expert_template :: layout('panel/meal_schedule')}">
+<th:block th:fragment="title">Yemek Çizelgesi Yönetimi - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <link rel="stylesheet" th:href="@{/css/expert-diet.css}">
+    </th:block>
+<th:block th:fragment="header-text">
+
+        <h3><i class="fas fa-utendeletes me-2" style="color:var(--green);"></i>Beslenme Planı Yönetimi</h3>
+        <p>Danışanlarınız için haftalık öğün planı oluşturun</p>
+    </th:block>
+<th:block th:fragment="topbar-content"></th:block>
+<th:block th:fragment="topbar-right">
+        <a class="btn-outline-back" th:href="@{/panel/dietitian_dashboard}">
+            <i class="fas fa-arrow-left"></i> Geri Dön
+        </a>
+    </th:block>
+<th:block th:fragment="content">
+        <div class="alert alert-info" th:if="${notice}" th:text="${notice}"></div>
+
+        <form id="anaForm" method="post" th:action="@{/panel/meal_schedule}"><input type="hidden" name="patientId" th:value="${param.patientId}">
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title"><span class="step-badge">1</span> Danışan Seçin</div>
+                    <th:block th:if="${!(@mealService.selectedPatient == null)}">
+                        <span class="selected-badge"><i class="fas fa-check-circle"></i> <span th:text="${@mealService.selectedPatient.username}"></span> seçildi</span>
+                    </th:block>
+                </div>
+                <div class="data-card-body">
+                    <div class="patient-grid">
+                        <th:block th:each="h : ${@dietitianService.myPatients}">
+                            <a class="text-decoration-none" th:href="@{/panel/meal_schedule(patientId=${h.id})}">
+                                <div th:class="|patient-kart ${@mealService.selectedPatient != null and @mealService.selectedPatient.id == h.id ? 'secili' : ''}|">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="patient-avatar"><span th:text="${h.username.substring(0,1).toUpperCase()}"></span></div>
+                                        <div>
+                                            <div class="patient-name"><span th:text="${h.username}"></span></div>
+                                            <div class="patient-sub"><i class="fas fa-hospital me-1"></i><span th:text="${h.hospital}"></span></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </a>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <div id="planDetay" th:if="${!(@mealService.selectedPatient == null)}">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title"><span class="step-badge">2</span> Yeni Öğün Ekle</div>
+                    </div>
+                    <div class="data-card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-2">
+                                <label class="form-label-custom">Gün</label>
+                                <select class="form-select" name="day"><option value="Pazartesi" th:selected="${#strings.toString(@mealService.newMeal.day) == 'Pazartesi'}">Pazartesi</option><option value="Salı" th:selected="${#strings.toString(@mealService.newMeal.day) == 'Salı'}">Salı</option><option value="Çarşamba" th:selected="${#strings.toString(@mealService.newMeal.day) == 'Çarşamba'}">Çarşamba</option><option value="Perşembe" th:selected="${#strings.toString(@mealService.newMeal.day) == 'Perşembe'}">Perşembe</option><option value="Cuma" th:selected="${#strings.toString(@mealService.newMeal.day) == 'Cuma'}">Cuma</option><option value="Cumartesi" th:selected="${#strings.toString(@mealService.newMeal.day) == 'Cumartesi'}">Cumartesi</option><option value="Pazar" th:selected="${#strings.toString(@mealService.newMeal.day) == 'Pazar'}">Pazar</option></select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label-custom">Öğün</label>
+                                <select class="form-select" name="mealName"><option value="Kahvaltı" th:selected="${#strings.toString(@mealService.newMeal.mealName) == 'Kahvaltı'}">Kahvaltı</option><option value="Ara Öğün" th:selected="${#strings.toString(@mealService.newMeal.mealName) == 'Ara Öğün'}">Ara Öğün</option><option value="Öğle" th:selected="${#strings.toString(@mealService.newMeal.mealName) == 'Öğle'}">Öğle</option><option value="İkindi" th:selected="${#strings.toString(@mealService.newMeal.mealName) == 'İkindi'}">İkindi</option><option value="Akşam" th:selected="${#strings.toString(@mealService.newMeal.mealName) == 'Akşam'}">Akşam</option><option value="Gece" th:selected="${#strings.toString(@mealService.newMeal.mealName) == 'Gece'}">Gece</option></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">İçerik ve Porsiyon</label>
+                                <input id="portionInput" placeholder="Örn: 2 haşlanmış yumurta" required="true" class="form-controle" name="portion" th:value="${@mealService.newMeal.portion}" type="text">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn-green w-100" type="submit">Ekle
+
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title"><span class="step-badge muted">3</span> Mevcut Haftalık Plan</div>
+                        <span style="font-size:0.75rem;color:#94a3b8;font-weight:600;"><span th:text="${@mealService.mealList.size()}"></span> kayıt</span>
+                    </div>
+                    <div class="data-card-body p-0">
+                        <th:block th:if="${(#lists.isEmpty(@mealService.mealList))}">
+                            <div class="empty-state"><i class="fas fa-utendeletes"></i><p>Henüz öğün eklenmedi.</p></div>
+                        </th:block>
+                        <th:block th:if="${!(#lists.isEmpty(@mealService.mealList))}">
+                            <table class="plan-table">
+                                <thead><tr><th>Gün</th><th>Öğün</th><th>İçerik ve Porsiyon</th><th style="text-align:center;">İşlem</th></tr></thead>
+                                <tbody>
+                                <th:block th:each="y : ${@mealService.mealList}">
+                                    <tr>
+                                        <td><span class="badge-day"><span th:text="${y.day}"></span></span></td>
+                                        <td><span class="badge-oday"><span th:text="${y.mealName}"></span></span></td>
+                                        <td style="word-break: break-all;"><span th:text="${y.portion}"></span></td>
+                                        <td style="text-align:center;">
+                                            <button onclick="return confirmMealDelete()" class="btn-danger-sm" type="submit" name="remove" th:value="${y.id}" formnovalidate="formnovalidate">
+                                                <i class="fas fa-trash-alt"></i>
+
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </th:block>
+                                </tbody>
+                            </table>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </th:block>
+<th:block th:fragment="extra-js">
+        <script th:src="@{/js/expert-diet.js}"></script>
+    </th:block>
+</html>

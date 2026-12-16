@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/template :: layout('app/messages')}">
+<th:block th:fragment="title">Mesajlaşma - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <style>
+            .msg-container { height: 400px; overflow-y: auto; background: #f8f9fa; padding: 20px; border-radius: 10px; }
+            .msg-left { background: #e9ecef; padding: 10px 15px; border-radius: 15px 15px 15px 0; margin-bottom: 10px; max-width: 70%; }
+            .msg-right { background: #1abc9c; color: white; padding: 10px 15px; border-radius: 15px 15px 0 15px; margin-bottom: 10px; margin-left: auto; max-width: 70%; text-align: right; }
+        </style>
+    </th:block>
+<th:block th:fragment="avatar-area">
+                    <a title="Profilime Git" class="avatar" th:href="@{/app/dashboard}">🩺</a>
+                </th:block>
+<th:block th:fragment="content">
+        <div class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card shadow border-0" style="border-radius:20px;">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center p-3" style="border-radius: 20px 20px 0 0;">
+                            <h5 class="mb-0">
+                                <i class="fas fa-comments me-2"></i>
+                                <span><span th:text="${!(@messageService.selectedRecipient == null) ? @messageService.selectedRecipient.username : 'Mesajlaşma'}"></span></span>
+                            </h5>
+                            <a class="btn btn-sm btn-light" th:href="@{/app/doctor_dashboard}">
+                                <i class="fas fa-times me-1"></i>Kapat
+                            </a>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="msg-container mb-3 shadow-inner">
+                                <th:block th:each="m : ${@messageService.incomingMessages}">
+                                    <div th:class="${m.sender.id == session.user.id ? 'msg-right' : 'msg-left'}">
+                                        <small class="d-block fw-bold border-bottom mb-1"><span th:text="${m.sender.username}"></span></small>
+                                        <span><span th:text="${m.content}"></span></span>
+                                    </div>
+                                </th:block>
+                            </div>
+
+                            <a th:if="${@messageService.selectedRecipient == null}" th:href="@{/app/send_message}">Alıcı seç</a>
+                            <form th:if="${@messageService.selectedRecipient != null}" id="chatForm" method="post" th:action="@{/app/messages}"><input type="hidden" name="recipientId" th:value="${param.recipientId}">
+                                <div class="input-group">
+                                    <textarea rows="2" placeholder="Mesajınızı yazın..." class="form-controle" name="messageContent" th:text="${@messageService.messageContent}"></textarea>
+                                    <button class="btn btn-primary px-4" type="submit">Gönder</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+<th:block th:fragment="modals"></th:block>
+<th:block th:fragment="extra-js"></th:block>
+</html>

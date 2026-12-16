@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/expert_template :: layout('panel/dietitian_dashboard')}">
+<th:block th:fragment="title">Diyetisyen Paneli</th:block>
+<th:block th:fragment="extra-css"></th:block>
+<th:block th:fragment="header-text">
+        <h3>Hoş Geldiniz, Dyt. <span th:text="${session.user.username}"></span> 🌿</h3>
+        <p>Bugün danışanlarınızın sağlık durumunu takip edin</p>
+    </th:block>
+<th:block th:fragment="topbar-content"></th:block>
+<th:block th:fragment="topbar-right">
+                    <div class="status-pill"><span class="online-dot"></span>Sistem Aktif</div>
+                </th:block>
+<th:block th:fragment="content">
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <a class="kpi-card kpi-amber text-decoration-none" th:href="@{/panel/approval_list}">
+                    <div class="kpi-icon">⏳</div>
+                    <div class="kpi-label">Onay Bekleyen İstekler</div>
+                    <div class="kpi-value"><span th:text="${@dietitianService.pendingApprovalCount}"></span> Yeni Talep</div>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a class="kpi-card kpi-green text-decoration-none" th:href="@{/panel/expert_message}">
+                    <div class="kpi-icon">💬</div>
+                    <div class="kpi-label">Hasta Mesajları</div>
+                    <div class="kpi-value"><span th:text="${@messageService.incomingMessages.size()}"></span> Mesaj</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="data-card mb-4">
+            <div class="data-card-header">
+                <div class="data-card-title"><span class="dot"></span>Aktif Danışanlarım</div>
+                <span style="font-size:0.75rem;color:#94a3b8;font-weight:600;"><span th:text="${@dietitianService.myPatients.size()}"></span> danışan</span>
+            </div>
+            <form id="patientTabloForm" method="post" th:action="@{/panel/dietitian_dashboard}">
+                <table class="htable"><thead><tr><th>Danışan</th><th>Hastalık Notu</th><th>TC / E-posta</th><th>Fiziksel</th><th>İşlem</th></tr></thead><tbody><tr th:each="h : ${@dietitianService.myPatients}"><td class="">
+
+                        <div class="patient-identity">
+                            <div class="msg-avatar"><span th:text="${h.username.substring(0,1).toUpperCase()}"></span></div>
+                            <span class="patient-name"><span th:text="${h.username}"></span></span>
+                        </div>
+                    </td><td class="">
+
+                        <th:block th:if="${!(#strings.isEmpty(h.healthInfo))}">
+                            <div class="health-note" th:title="${h.healthInfo}">
+                                <i class="fas fa-heartbeat me-1"></i>
+                                <span><span th:text="${h.healthInfo}"></span></span>
+                            </div>
+                        </th:block>
+                        <span class="muted-text" th:if="${(#strings.isEmpty(h.healthInfo))}">Yok</span>
+                    </td><td class="">
+
+                        <div class="contact-stack">
+                            <div><i class="fas fa-id-card me-1"></i><span th:text="${h.tcNo}"></span></div>
+                            <div><i class="fas fa-at me-1"></i><span th:text="${h.email}"></span></div>
+                        </div>
+                    </td><td class="">
+
+                        <span class="badge-info"><span th:text="${h.height}"></span> cm</span>
+                        <span class="badge-body ms-1"><span th:text="${h.weight}"></span> kg</span>
+                    </td><td class="">
+
+                        <div style="text-align:center;">
+                            <a title="Mesaj" class="btn-ico btn-ico-msg" th:href="@{/panel/expert_message(recipientId=${h.id})}">
+                                <i class="fas fa-envelope"></i>
+                            </a>
+                        </div>
+                    </td></tr></tbody></table>
+            </form>
+        </div>
+
+        <div class="data-card data-card-messages">
+            <div class="data-card-header">
+                <div class="data-card-title"><span class="dot" style="background:#f59e0b;"></span>Gelen Mesajlar</div>
+                <span class="badge-info"><span th:text="${@messageService.incomingMessages.size()}"></span> mesaj</span>
+            </div>
+            <table class="htable"><thead><tr><th>Gönderen</th><th>Mesaj</th><th></th></tr></thead><tbody><tr th:each="m : ${@messageService.incomingMessages}"><td class="">
+
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div class="msg-avatar"><span th:text="${m.sender.username.substring(0,1).toUpperCase()}"></span></div>
+                        <span style="font-weight:700;font-size:0.85rem;"><span th:text="${m.sender.username}"></span></span>
+                    </div>
+                </td><td class="">
+
+                    <span class="truncate" style="font-size:0.85rem;color:#475569;"><span th:text="${m.content}"></span></span>
+                </td><td class="">
+
+                    <form style="text-align:right;" method="post" th:action="@{/panel/dietitian_dashboard}">
+                        <a class="reply-btn" th:href="@{/panel/expert_message(recipientId=${m.sender.id})}">
+                            <i class="fas fa-reply me-1"></i>Yanıtla
+                        </a>
+                    </form>
+                </td></tr></tbody></table>
+        </div>
+    </th:block>
+<th:block th:fragment="extra-js"></th:block>
+</html>

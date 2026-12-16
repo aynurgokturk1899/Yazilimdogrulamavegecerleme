@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/template :: layout('app/patient_medications')}">
+<th:block th:fragment="title">İlaç Çizelgem - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <link rel="stylesheet" th:href="@{/css/medication-schedule.css}">
+    </th:block>
+<th:block th:fragment="avatar-area">
+                    <a title="Profilime Git" class="avatar" th:href="@{/app/dashboard}">🩺</a>
+                </th:block>
+<th:block th:fragment="content">
+        <div class="page-header">
+            <div>
+                <h2><span>Haftalık</span> İlaç Çizelgem</h2>
+                <p style="margin:4px 0 0;color:#5eead4;font-size:0.85rem;font-weight:600;">Doktorunuz tarafından düzenlendi</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="day-badge"><i class="fas fa-calendar-day me-1"></i><span th:text="${@patientService.todayName}"></span></span>
+                <a style="background:#f1f5f9;color:#64748b;border-radius:12px;padding:8px 16px;font-size:0.82rem;font-weight:700;text-decoration:none;" th:href="@{/app/dashboard}">
+                    <i class="fas fa-arrow-left me-1"></i> Geri
+                </a>
+            </div>
+        </div>
+
+        <div class="week-grid">
+            <div th:class="|day-card ${@patientService.todayName == 'Pazartesi' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span>Pazartesi</span>
+                    <th:block th:if="${@patientService.todayName == 'Pazartesi'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getMondayMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getMondayMedications()}">
+                        <div class="ilac-row">
+                            <div class="ilac-icon"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getMondayMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Salı' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span>Salı</span>
+                    <th:block th:if="${@patientService.todayName == 'Salı'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getTuesdayMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getTuesdayMedications()}">
+                        <div class="ilac-row">
+                            <div class="ilac-icon"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getTuesdayMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Çarşamba' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span>Çarşamba</span>
+                    <th:block th:if="${@patientService.todayName == 'Çarşamba'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getWednesdayMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getWednesdayMedications()}">
+                        <div class="ilac-row">
+                            <div class="ilac-icon"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getWednesdayMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Perşembe' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span>Perşembe</span>
+                    <th:block th:if="${@patientService.todayName == 'Perşembe'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getThursdayMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getThursdayMedications()}">
+                        <div class="ilac-row">
+                            <div class="ilac-icon"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getThursdayMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Cuma' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span>Cuma</span>
+                    <th:block th:if="${@patientService.todayName == 'Cuma'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getFridayMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getFridayMedications()}">
+                        <div class="ilac-row">
+                            <div class="ilac-icon"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getFridayMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Cumartesi' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span>Cumartesi</span>
+                    <th:block th:if="${@patientService.todayName == 'Cumartesi'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getSaturdayMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getSaturdayMedications()}">
+                        <div class="ilac-row">
+                            <div class="ilac-icon"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getSaturdayMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Pazar' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span>Pazar</span>
+                    <th:block th:if="${@patientService.todayName == 'Pazar'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getSundayMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getSundayMedications()}">
+                        <div class="ilac-row">
+                            <div class="ilac-icon"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getSundayMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+            <div class="day-card herday">
+                <div class="day-title">
+                    <span>Her Gün</span>
+                    <span class="badge-herday">Sürekli</span>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@medicationService.getDailyRecurringMedications()))}">
+                    <th:block th:each="i : ${@medicationService.getDailyRecurringMedications()}">
+                        <div class="ilac-row" style="background:#faf5ff;">
+                            <div class="ilac-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-capsules"></i></div>
+                            <div>
+                                <div class="ilac-adi"><span th:text="${i.medicationName}"></span></div>
+                                <span class="ilac-dosage" style="background:#ede9fe;color:#7c3aed;"><span th:text="${i.dosage}"></span></span>
+                                <div class="ilac-period"><span th:text="${i.period}"></span></div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@medicationService.getDailyRecurringMedications()))}">
+                    <div class="empty-state"><i class="fas fa-prescription-bottle-alt"></i><p>İlaç yok</p></div>
+                </th:block>
+            </div>
+
+        </div>
+    </th:block>
+<th:block th:fragment="modals"></th:block>
+<th:block th:fragment="extra-js">
+        <script th:src="@{/js/medication-schedule.js}"></script>
+    </th:block>
+</html>

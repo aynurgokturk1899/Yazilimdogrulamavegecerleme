@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html th:fragment="layout(pageName)" xmlns:th="http://www.thymeleaf.org" lang="tr">
+
+
+
+<head>
+    <title><th:block th:replace="~{__${pageName}__ :: title}"></th:block></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;family=DM+Serif+Display&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/doctor-portal.css}">
+    <th:block th:replace="~{__${pageName}__ :: extra-css}"></th:block>
+</head>
+
+<body>
+    <div class="d-flex">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="doctor-badge">
+                    <div class="doctor-avatar">👨‍⚕️</div>
+                    <div>
+                        <div class="doctor-name">Dr. <span th:text="${session.user.username}"></span></div>
+                        <div class="doctor-rolee">Doktor Portalı</div>
+                        <div class="active-pulse"><span class="pulse-dot"></span>Aktif Görevde</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-wrap">
+                <div class="nav-label">Ana Menü</div>
+                <a th:class="${pageName.contains('doctor_dashboard') ? 'active' : ''}" th:href="@{/panel/doctor_dashboard}">
+                    <span class="ico"><i class="fas fa-th-large"></i></span> Panel
+                </a>
+                <a th:class="${pageName.contains('approval_list') ? 'active' : ''}" th:href="@{/panel/approval_list}">
+                    <span class="ico"><i class="fas fa-user-check"></i></span> Onay İstekleri
+                </a>
+                <a th:class="${pageName.contains('medication_schedule') ? 'active' : ''}" th:href="@{/panel/medication_schedule}">
+                    <span class="ico"><i class="fas fa-pills"></i></span> İlaç Yönetimi
+                </a>
+                <a th:class="${pageName.contains('patient_meal_plan') ? 'active' : ''}" th:href="@{/panel/patient_meal_plan}">
+                    <span class="ico"><i class="fas fa-utendeletes"></i></span> Yemek Planları
+                </a>
+                <a th:class="${pageName.contains('expert_message') ? 'active' : ''}" th:href="@{/panel/expert_message}">
+                    <span class="ico"><i class="fas fa-comment-dots"></i></span> Mesajlar
+                </a>
+            </div>
+            <div class="sidebar-foot">
+                <form method="post" th:action="@{/auth/logout}">
+                    <button style="color:#475569;font-size:0.83rem;font-weight:600;" class="d-flex align-items-center gap-2 text-decoration-none" type="submit">
+                        <span class="ico" style="background:rgba(239,68,68,0.1);color:#ef4444;"><i class="fas fa-sign-out-alt"></i></span> Çıkış Yap
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="main">
+            <div class="top-header">
+                <div class="top-header-text">
+                    <th:block th:replace="~{__${pageName}__ :: header-text}"></th:block>
+                </div>
+                <th:block th:replace="~{__${pageName}__ :: header-right}"></th:block>
+            </div>
+            <th:block th:replace="~{__${pageName}__ :: content}"></th:block>
+        </div>
+    </div>
+
+    <script th:src="@{/js/doctor-portal.js}"></script>
+    <th:block th:replace="~{__${pageName}__ :: extra-js}"></th:block>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html th:fragment="layout(pageName)" xmlns:th="http://www.thymeleaf.org" lang="tr">
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><th:block th:replace="~{__${pageName}__ :: title}"></th:block></title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&amp;family=Playfair+Display:wght@600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:replace="~{__${pageName}__ :: extra-css}"></th:block>
+</head>
+
+<body>
+    <div class="d-flex">
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <th:block th:replace="~{__${pageName}__ :: avatar-area}"></th:block>
+                <h5><span th:text="${session.user.username}"></span></h5>
+                <small>Hasta Portalı</small>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Menü</div>
+                <a th:class="${pageName.contains('dashboard') ? 'active' : ''}" th:href="@{/app/dashboard}">
+                    <span class="nav-icon"><i class="fas fa-home"></i></span> Anasayfa
+                </a>
+
+                <a th:class="${pageName.contains('patient_medications') ? 'active' : ''}" th:href="@{/app/patient_medications}">
+                    <span class="nav-icon"><i class="fas fa-pills"></i></span> İlaçlarım
+                </a>
+
+                <a th:class="${pageName.contains('patient_meals') ? 'active' : ''}" th:href="@{/app/patient_meals}">
+                    <span class="nav-icon"><i class="fas fa-utendeletes"></i></span> Yemek Çizelgem
+                </a>
+
+                <a th:class="${pageName.contains('send_message') ? 'active' : ''}" th:href="@{/app/send_message}">
+                    <span class="nav-icon"><i class="fas fa-envelope"></i></span> Mesajlarım
+                </a>
+
+                <a th:class="${pageName.contains('ai_assistant') ? 'active' : ''}" th:href="@{/app/ai_assistant}">
+                    <span class="nav-icon"><i class="fas fa-robot"></i></span> Sağlık Asistanım
+                </a>
+                <a th:class="${pageName.contains('game_room') ? 'active' : ''}" th:href="@{/app/game_room}">
+                    <span class="nav-icon"><i class="fas fa-gamepad"></i></span> Sağlık Oyunu
+                </a>
+            </div>
+
+            <div class="logout-wrap">
+                <form method="post" th:action="@{/auth/logout}">
+                    <button style="color:rgba(255,255,255,0.6);font-size:0.85rem;font-weight:600;" class="d-flex align-items-center gap-2 text-decoration-none" type="submit">
+                        <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span> Çıkış Yap
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="main">
+            <th:block th:replace="~{__${pageName}__ :: content}"></th:block>
+        </div>
+    </div>
+
+    <th:block th:replace="~{__${pageName}__ :: modals}"></th:block>
+    <script th:src="@{/js/script.js}"></script>
+    <th:block th:replace="~{__${pageName}__ :: extra-js}"></th:block>
+</body>
+</html>

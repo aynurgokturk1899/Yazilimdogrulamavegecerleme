@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/template :: layout('app/send_message')}">
+<th:block th:fragment="title">Mesajlarım - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <link rel="stylesheet" th:href="@{/css/messages.css}">
+    </th:block>
+<th:block th:fragment="avatar-area">
+                    <a title="Profilime Git" class="avatar" th:href="@{/app/dashboard}">🩺</a>
+                </th:block>
+<th:block th:fragment="content">
+        <div class="page-header">
+            <div>
+                <h2><span>Mesaj</span>larım</h2>
+                <p style="margin:4px 0 0;color:#5eead4;font-size:0.85rem;font-weight:600;">Uzmanlarınızla doğrudan iletişim</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <th:block th:if="${@messageService.incomingMessages.size() gt 0}">
+                    <span class="mesaj-count"><i class="fas fa-bell me-1"></i><span th:text="${@messageService.incomingMessages.size()}"></span> yeni</span>
+                </th:block>
+                <a style="background:#f1f5f9;color:#64748b;border-radius:12px;padding:8px 16px;font-size:0.82rem;font-weight:700;text-decoration:none;" th:href="@{/app/dashboard}">
+                    <i class="fas fa-arrow-left me-1"></i> Geri
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="panel-card" style="animation-delay:0.1s;">
+                    <div class="panel-head">
+                        <div class="panel-title">
+                            <div class="panel-icon" style="background:#e0f2fe;color:#0369a1;"><i class="fas fa-paper-plane"></i></div>
+                            <h5>Yeni Mesaj Gönder</h5>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <form id="mesajForm" method="post" th:action="@{/app/send_message}">
+                            <div class="alert alert-info" th:if="${notice}" th:text="${notice}"></div>
+                            <div class="mb-4">
+                                <label class="form-label-custom">Alıcı</label>
+                                <th:block th:if="${!(@messageService.selectedRecipient == null)}">
+                                    <div class="recipient-display"><i class="fas fa-user-md"></i> <span th:text="${@messageService.selectedRecipient.username}"></span></div>
+                                    <input name="recipientId" th:value="${@messageService.recipientId}" type="hidden">
+                                </th:block>
+                                <th:block th:if="${(@messageService.selectedRecipient == null)}">
+                                    <select required="true" class="select-custom" name="recipientId"><option value="">— Uzman Seçin —</option><option th:value="${@patientService.assignedDoctor.id}" th:if="${!(@patientService.assignedDoctor == null)}">Dr. <span th:text="${@patientService.assignedDoctor.username}"></span></option><option th:value="${@patientService.assignedDietitian.id}" th:if="${!(@patientService.assignedDietitian == null)}">Dyt. <span th:text="${@patientService.assignedDietitian.username}"></span></option></select>
+                                </th:block>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label-custom">Mesajınız</label>
+                                <textarea rows="7" placeholder="Sorunuzu veya mesajınızı buraya yazın..." required="true" class="textarea-custom" name="messageContent" th:text="${@messageService.messageContent}"></textarea>
+                            </div>
+                            <button class="btn-send" type="submit"> Gönder</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="panel-card" style="animation-delay:0.2s;">
+                    <div class="panel-head">
+                        <div class="panel-title">
+                            <div class="panel-icon" style="background:#fef9c3;color:#a16207;"><i class="fas fa-inbox"></i></div>
+                            <h5>Gelen Mesajlar</h5>
+                        </div>
+                        <span class="mesaj-count"><span th:text="${@messageService.incomingMessages.size()}"></span> Mesaj</span>
+                    </div>
+                    <div class="panel-body">
+                        <th:block th:if="${(#lists.isEmpty(@messageService.incomingMessages))}">
+                            <div class="empty-state"><i class="fas fa-inbox"></i><p class="fw-bold mb-1">Henüz mesajınız yok</p></div>
+                        </th:block>
+                        <th:block th:if="${!(#lists.isEmpty(@messageService.incomingMessages))}">
+                            <div class="mesaj-scrolel">
+                                <th:block th:each="m : ${@messageService.incomingMessages}">
+                                    <div th:class="|mesaj-kart ${m.sender.role.name() eq 'DOCTOR' ? 'doctor' : 'dietitian'}|">
+                                        <div class="mesaj-header">
+                                            <div class="sender-info">
+                                                <div class="sender-avatar" th:style="|background:${m.sender.role.name() eq 'DOCTOR' ? '#0ea5e9' : '#22c55e'};|"><span th:text="${m.sender.username.substring(0,1).toUpperCase()}"></span></div>
+                                                <div>
+                                                    <div class="sender-name"><span th:text="${m.sender.role.name() eq 'DOCTOR' ? 'Dr.' : 'Dyt.'}"></span> <span th:text="${m.sender.username}"></span></div>
+                                                    <span th:class="|sender-role ${m.sender.role.name() eq 'DOCTOR' ? 'role-doctor' : 'role-dietitian'}|"><span th:text="${m.sender.role.name() eq 'DOCTOR' ? 'Doktor' : 'Diyetisyen'}"></span></span>
+                                                </div>
+                                            </div>
+                                            <span class="mesaj-createdAt"><span th:text="${m.sentAt}"></span></span>
+                                        </div>
+                                        <p class="mesaj-content"><span th:text="${m.content}"></span></p>
+                                        <form method="post" th:action="@{/app/send_message}"><a class="btn-yanit" th:href="@{/app/send_message(recipientId=${m.sender.id})}"><i class="fas fa-reply"></i> Yanıtla</a></form>
+                                    </div>
+                                </th:block>
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+<th:block th:fragment="modals"></th:block>
+<th:block th:fragment="extra-js">
+        <script th:src="@{/js/messages.js}"></script>
+    </th:block>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="${session.user.role.name() == 'DOCTOR'} ? ~{layout/doctor_template :: layout('panel/approval_list')} : ~{layout/expert_template :: layout('panel/approval_list')}">
+<th:block th:fragment="title">Onay Bekleyen İstekler - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <link rel="stylesheet" th:href="@{/css/expert-approvals.css}">
+    </th:block>
+<th:block th:fragment="header-text">
+        <h3><i class="fas fa-user-clock me-2" style="color:var(--amber);"></i>Onay Bekleyen İstekler</h3>
+        <p>Kayıt isteği gönderen kullanıcıları buradan onaylayabilirsiniz</p>
+    </th:block>
+<th:block th:fragment="header-right">
+        <div class="d-flex align-items-center gap-3">
+            <div class="status-pill"><i class="fas fa-clock"></i>Beklemede</div>
+            <th:block th:if="${session.user.role.name() eq 'DOCTOR'}">
+                <a class="btn-back" th:href="@{/panel/doctor_dashboard}">
+                    <i class="fas fa-arrow-left"></i> Geri Dön
+                </a>
+            </th:block>
+            <th:block th:if="${session.user.role.name() eq 'DIETITIAN'}">
+                <a class="btn-back" th:href="@{/panel/dietitian_dashboard}">
+                    <i class="fas fa-arrow-left"></i> Geri Dön
+                </a>
+            </th:block>
+        </div>
+    </th:block>
+<th:block th:fragment="content">
+        <form id="onayForm" method="post" th:action="@{/panel/approval_list}">
+            <div class="alert alert-info" th:if="${notice}" th:text="${notice}"></div>
+
+            <th:block th:if="${session.user.role.name() eq 'DOCTOR'}">
+                <th:block th:if="${!(#lists.isEmpty(@doctorService.pendingApprovals))}">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <div class="data-card-title"><span class="dot"></span>Hasta Onay İstekleri</div>
+                            <span class="count-pill"><span th:text="${@doctorService.pendingApprovals.size()}"></span> bekliyor</span>
+                        </div>
+                        <table class="htable"><thead><tr><th>Hasta</th><th>TC Kimlik No</th><th>İşlem</th></tr></thead><tbody><tr th:each="h : ${@doctorService.pendingApprovals}"><td class="">
+
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="user-avatar"><span th:text="${h.username.substring(0,1).toUpperCase()}"></span></div>
+                                    <span style="font-weight:700;"><span th:text="${h.username}"></span></span>
+                                </div>
+                            </td><td class="">
+
+                                <span class="tc-badge"><span th:text="${h.tcNo}"></span></span>
+                            </td><td class="">
+
+                                <button class="btn-approve" type="submit" name="approve" th:value="${h.id}">Onayla
+
+                                </button>
+                            </td></tr></tbody></table>
+                    </div>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@doctorService.pendingApprovals))}">
+                    <div class="data-card">
+                        <div class="empty-box">
+                            <i class="fas fa-check-circle empty-icon"></i>
+                            <h5>Tüm istekler işlendi!</h5>
+                            <p>Şu anda onay bekleyen hasta kaydı bulunmuyor.</p>
+                        </div>
+                    </div>
+                </th:block>
+            </th:block>
+
+            <th:block th:if="${session.user.role.name() eq 'DIETITIAN'}">
+                <th:block th:if="${!(#lists.isEmpty(@dietitianService.pendingApprovals))}">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <div class="data-card-title"><span class="dot"></span>Danışan Onay İstekleri</div>
+                            <span class="count-pill"><span th:text="${@dietitianService.pendingApprovals.size()}"></span> bekliyor</span>
+                        </div>
+                        <table class="htable"><thead><tr><th>Danışan</th><th>TC Kimlik No</th><th>İşlem</th></tr></thead><tbody><tr th:each="h : ${@dietitianService.pendingApprovals}"><td class="">
+
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="user-avatar"><span th:text="${h.username.substring(0,1).toUpperCase()}"></span></div>
+                                    <span style="font-weight:700;"><span th:text="${h.username}"></span></span>
+                                </div>
+                            </td><td class="">
+
+                                <span class="tc-badge"><span th:text="${h.tcNo}"></span></span>
+                            </td><td class="">
+
+                                <button class="btn-approve" type="submit" name="approve" th:value="${h.id}">Onayla
+
+                                </button>
+                            </td></tr></tbody></table>
+                    </div>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@dietitianService.pendingApprovals))}">
+                    <div class="data-card">
+                        <div class="empty-box">
+                            <i class="fas fa-check-circle empty-icon"></i>
+                            <h5>Tüm istekler işlendi!</h5>
+                            <p>Şu anda onay bekleyen danışan kaydı bulunmuyor.</p>
+                        </div>
+                    </div>
+                </th:block>
+            </th:block>
+        </form>
+    </th:block>
+<th:block th:fragment="extra-js">
+        <script th:src="@{/js/approvals.js}"></script>
+    </th:block>
+<th:block th:fragment="topbar-content"></th:block>
+<th:block th:fragment="topbar-right">
+        <div class="d-flex align-items-center gap-3">
+            <div class="status-pill"><i class="fas fa-clock"></i>Beklemede</div>
+            <th:block th:if="${session.user.role.name() eq 'DOCTOR'}">
+                <a class="btn-back" th:href="@{/panel/doctor_dashboard}">
+                    <i class="fas fa-arrow-left"></i> Geri Dön
+                </a>
+            </th:block>
+            <th:block th:if="${session.user.role.name() eq 'DIETITIAN'}">
+                <a class="btn-back" th:href="@{/panel/dietitian_dashboard}">
+                    <i class="fas fa-arrow-left"></i> Geri Dön
+                </a>
+            </th:block>
+        </div>
+    </th:block>
+</html>

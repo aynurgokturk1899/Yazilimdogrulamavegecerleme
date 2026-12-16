@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/template :: layout('app/patient_meals')}">
+<th:block th:fragment="title">Yemek Çizelgem - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <link rel="stylesheet" th:href="@{/css/diet-schedule.css}">
+    </th:block>
+<th:block th:fragment="avatar-area">
+                    <a title="Profilime Git" class="avatar" th:href="@{/app/dashboard}">🩺</a>
+                </th:block>
+<th:block th:fragment="content">
+        <div class="page-header">
+            <div>
+                <h2><span>Haftalık</span> Beslenme Planım</h2>
+                <p style="margin:4px 0 0;color:#5eead4;font-size:0.85rem;font-weight:600;">Diyetisyeniniz tarafından hazırlandı</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="day-badge"><i class="fas fa-calendar-day me-1"></i><span th:text="${@patientService.todayName}"></span></span>
+                <a style="background:#f1f5f9;color:#64748b;border-radius:12px;padding:8px 16px;font-size:0.82rem;font-weight:700;text-decoration:none;" th:href="@{/app/dashboard}">
+                    <i class="fas fa-arrow-left me-1"></i> Geri
+                </a>
+            </div>
+        </div>
+
+        <div class="week-grid">
+            <div th:class="|day-card ${@patientService.todayName == 'Pazartesi' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span><i class="fas fa-calendar-day me-1" style="color:#86efac;"></i>Pazartesi</span>
+                    <th:block th:if="${@patientService.todayName == 'Pazartesi'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@mealService.getMondayMeals()))}">
+                    <th:block th:each="y : ${@mealService.getMondayMeals()}">
+                        <div class="oday-row">
+                            <div class="oday-header"><span class="oday-dot" style="background:#16a34a;"></span><span class="oday-adi"><span th:text="${y.mealName}"></span></span></div>
+                            <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@mealService.getMondayMeals()))}">
+                    <div class="empty-state"><i class="fas fa-salad"></i><p>Plan girilmemiş</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Salı' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span><i class="fas fa-calendar-day me-1" style="color:#86efac;"></i>Salı</span>
+                    <th:block th:if="${@patientService.todayName == 'Salı'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@mealService.getTuesdayMeals()))}">
+                    <th:block th:each="y : ${@mealService.getTuesdayMeals()}">
+                        <div class="oday-row">
+                            <div class="oday-header"><span class="oday-dot" style="background:#16a34a;"></span><span class="oday-adi"><span th:text="${y.mealName}"></span></span></div>
+                            <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@mealService.getTuesdayMeals()))}">
+                    <div class="empty-state"><i class="fas fa-salad"></i><p>Plan girilmemiş</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Çarşamba' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span><i class="fas fa-calendar-day me-1" style="color:#86efac;"></i>Çarşamba</span>
+                    <th:block th:if="${@patientService.todayName == 'Çarşamba'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@mealService.getWednesdayMeals()))}">
+                    <th:block th:each="y : ${@mealService.getWednesdayMeals()}">
+                        <div class="oday-row">
+                            <div class="oday-header"><span class="oday-dot" style="background:#16a34a;"></span><span class="oday-adi"><span th:text="${y.mealName}"></span></span></div>
+                            <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@mealService.getWednesdayMeals()))}">
+                    <div class="empty-state"><i class="fas fa-salad"></i><p>Plan girilmemiş</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Perşembe' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span><i class="fas fa-calendar-day me-1" style="color:#86efac;"></i>Perşembe</span>
+                    <th:block th:if="${@patientService.todayName == 'Perşembe'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@mealService.getThursdayMeals()))}">
+                    <th:block th:each="y : ${@mealService.getThursdayMeals()}">
+                        <div class="oday-row">
+                            <div class="oday-header"><span class="oday-dot" style="background:#16a34a;"></span><span class="oday-adi"><span th:text="${y.mealName}"></span></span></div>
+                            <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@mealService.getThursdayMeals()))}">
+                    <div class="empty-state"><i class="fas fa-salad"></i><p>Plan girilmemiş</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Cuma' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span><i class="fas fa-calendar-day me-1" style="color:#86efac;"></i>Cuma</span>
+                    <th:block th:if="${@patientService.todayName == 'Cuma'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@mealService.getFridayMeals()))}">
+                    <th:block th:each="y : ${@mealService.getFridayMeals()}">
+                        <div class="oday-row">
+                            <div class="oday-header"><span class="oday-dot" style="background:#16a34a;"></span><span class="oday-adi"><span th:text="${y.mealName}"></span></span></div>
+                            <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@mealService.getFridayMeals()))}">
+                    <div class="empty-state"><i class="fas fa-salad"></i><p>Plan girilmemiş</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Cumartesi' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span><i class="fas fa-calendar-day me-1" style="color:#86efac;"></i>Cumartesi</span>
+                    <th:block th:if="${@patientService.todayName == 'Cumartesi'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@mealService.getSaturdayMeals()))}">
+                    <th:block th:each="y : ${@mealService.getSaturdayMeals()}">
+                        <div class="oday-row">
+                            <div class="oday-header"><span class="oday-dot" style="background:#16a34a;"></span><span class="oday-adi"><span th:text="${y.mealName}"></span></span></div>
+                            <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@mealService.getSaturdayMeals()))}">
+                    <div class="empty-state"><i class="fas fa-salad"></i><p>Plan girilmemiş</p></div>
+                </th:block>
+            </div>
+
+            <div th:class="|day-card ${@patientService.todayName == 'Pazar' ? 'buday' : ''}|">
+                <div class="day-title">
+                    <span><i class="fas fa-calendar-day me-1" style="color:#86efac;"></i>Pazar</span>
+                    <th:block th:if="${@patientService.todayName == 'Pazar'}"><span class="badge-buday">Bugün</span></th:block>
+                </div>
+                <th:block th:if="${!(#lists.isEmpty(@mealService.getSundayMeals()))}">
+                    <th:block th:each="y : ${@mealService.getSundayMeals()}">
+                        <div class="oday-row">
+                            <div class="oday-header"><span class="oday-dot" style="background:#16a34a;"></span><span class="oday-adi"><span th:text="${y.mealName}"></span></span></div>
+                            <div class="oday-portion"><span th:text="${y.portion}"></span></div>
+                        </div>
+                    </th:block>
+                </th:block>
+                <th:block th:if="${(#lists.isEmpty(@mealService.getSundayMeals()))}">
+                    <div class="empty-state"><i class="fas fa-salad"></i><p>Plan girilmemiş</p></div>
+                </th:block>
+            </div>
+        </div>
+    </th:block>
+<th:block th:fragment="modals"></th:block>
+<th:block th:fragment="extra-js">
+        <script th:src="@{/js/diet-schedule.js}"></script>
+    </th:block>
+</html>

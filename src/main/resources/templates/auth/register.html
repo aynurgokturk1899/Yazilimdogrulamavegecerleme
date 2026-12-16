@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <title>Sağlık Takip Sistemi | Kayıt Ol</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .register-card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 50px; }
+        .card-header { background: linear-gradient(135deg, #198754 0%, #20c997 100%); border-radius: 20px 20px 0 0 !important; color: white; padding: 1.5rem; }
+        .section-title { color: #198754; border-bottom: 2px solid #e9ecef; padding-bottom: 5px; margin-top: 25px; margin-bottom: 15px; font-size: 1.2rem; font-weight: bold; }
+        .btn-success { background: linear-gradient(135deg, #198754 0%, #157347 100%); border: none; padding: 12px; font-weight: bold; border-radius: 10px; }
+        .form-controle, .form-select { border-radius: 8px; }
+    </style>
+</head>
+<body class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card register-card">
+                <div class="card-header text-center">
+                    <i class="bi bi-person-plus-fill fs-1"></i>
+                    <h3 class="mt-2">Sağlık Takip Sistemine Katılın</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form id="registerForm" method="post" th:action="@{/auth/register}">
+                        <div class="alert alert-info" th:if="${notice}" th:text="${notice}"></div>
+
+                        <div class="mb-4 bg-light p-3 rounded shadow-sm">
+                            <label class="fw-bold form-label text-success"><i class="bi bi-person-badge"></i> Kayıt Olacağınız Rol:</label>
+                            <select id="reg_rolee" class="form-select border-success" name="role"><option value="PATIENT" th:selected="${#strings.toString(@registrationService.newUser.role) == 'PATIENT'}">Hasta</option><option value="DOCTOR" th:selected="${#strings.toString(@registrationService.newUser.role) == 'DOCTOR'}">Doktor</option><option value="DIETITIAN" th:selected="${#strings.toString(@registrationService.newUser.role) == 'DIETITIAN'}">Diyetisyen</option></select>
+                        </div>
+
+                        <div class="section-title">👤 Temel Bilgiler</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Kullanıcı Adı</label>
+                                <input class="form-controle" required="true" name="username" th:value="${@registrationService.newUser.username}" type="text">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">E-posta</label>
+                                <input class="form-controle" placeholder="orn@mail.com" name="email" th:value="${@registrationService.newUser.email}" type="text">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Şifre</label>
+                                <input class="form-controle" required="true" name="password" type="password">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Telefon No</label>
+                                <input class="form-controle" placeholder="05xx..." name="phone" th:value="${@registrationService.newUser.phone}" type="text">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">TC Kimlik No</label>
+                                <input class="form-controle" maxlength="11" name="tcNo" th:value="${@registrationService.newUser.tcNo}" type="text">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Doğum Tarihi</label>
+                                <input class="form-controle" placeholder="GG.AA.YYYY" name="birthDate" th:value="${@registrationService.newUser.birthDate}" type="text">
+                            </div>
+                        </div>
+
+                        <div id="dinamikAlanlar">
+                            <div data-patient="true">
+                                <div class="section-title">🏥 Klinik Bağlantıları (İsteğe Bağlı)</div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Doktorunuzu Seçin</label>
+                                        <select class="form-select" name="selectedDoctorId"><option value="">-- Doktor Seçin --</option><option th:value="${d.id}" th:each="d : ${@registrationService.doctors}" th:text="${d.username}"></option></select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Diyetisyeninizi Seçin</label>
+                                        <select class="form-select" name="selectedDietitianId"><option value="">-- Diyetisyen Seçin --</option><option th:value="${dy.id}" th:each="dy : ${@registrationService.dietitians}" th:text="${dy.username}"></option></select>
+                                    </div>
+                                </div>
+
+                                <div class="section-title">📏 Fiziksel Veriler</div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Boy (cm)</label>
+                                        <input class="form-controle" name="height" th:value="${@registrationService.newUser.height}" type="text">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Kilo (kg)</label>
+                                        <input class="form-controle" name="weight" th:value="${@registrationService.newUser.weight}" type="text">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div data-patient="false">
+                                <div class="section-title">🏢 Kurumsal Bilgiler</div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Çalıştığınız Hastane / Kurum</label>
+                                    <input class="form-controle" name="hospital" th:value="${@registrationService.newUser.hospital}" type="text">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success w-100 shadow-sm mt-5 py-3" type="submit">Kaydı Tamamla ve Giriş Yap</button>
+
+                        <div class="mt-4 text-center">
+                            <a class="text-decoration-none fw-bold text-success" th:href="@{/auth/login}">Zaten hesabım var, giriş yap</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+const role = document.getElementById('reg_rolee');
+function toggleFields() {
+    document.querySelectorAll('[data-patient]').forEach(group => {
+        group.hidden = (role.value === 'PATIENT') !== (group.dataset.patient === 'true');
+        group.querySelectorAll('input,select').forEach(field => field.disabled = group.hidden);
+    });
+}
+role.addEventListener('change', toggleFields);
+toggleFields();
+</script>
+</body>
+</html>

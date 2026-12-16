@@ -1,10 +1,9 @@
 package endpoint;
 
-import jakarta.ejb.EJB;
+
 import jakarta.websocket.*;
-import jakarta.websocket.server.PathParam;
-import jakarta.websocket.server.ServerEndpoint;
-import facadeLocal.GameFacadeLocal;
+import org.springframework.stereotype.Component;
+import repository.GameRepository;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -15,16 +14,21 @@ import java.util.stream.Collectors;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 
-@ServerEndpoint("/oyunSocket/{roomId}")
-public class GameEndpoint {
+@Component
+public class GameEndpoint extends Endpoint {
+
+    private final GameRepository gameRepository;
+
+    public GameEndpoint(GameRepository gameRepository) {
+        this.gameRepository = gameRepository;
+    }
 
     private static final Map<String, RoomState> rooms = new ConcurrentHashMap<>();
     private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(4);
-
-    @EJB
-    private GameFacadeLocal gameFacade;
-    @OnOpen
-    public void onOpen(Session session, @PathParam("roomId") String roomId) {
+    @Override
+    public void onOpen(Session session, EndpointConfig config) {
+        String roomId = session.getPathParameters().get("roomId");
+        session.addMessageHandler(String.class, message -> onMessage(message, session, roomId));
         RoomState room = rooms.computeIfAbsent(roomId, k -> {
             RoomState state = new RoomState();
             state.setRoomCode(roomId);
@@ -42,8 +46,7 @@ public class GameEndpoint {
             }
         }
     }
-    @OnMessage
-    public void onMessage(String message, Session session, @PathParam("roomId") String roomId) {
+    private void onMessage(String message, Session session, String roomId) {
         RoomState room = rooms.get(roomId);
         if (room == null) return;
 
@@ -92,7 +95,7 @@ public class GameEndpoint {
 
                 case "KELIME_SECILDI": {
                     String word = v.getString("kelime", "");
-                    if (!gameFacade.isValidWord(word)) return;
+                    if (!gameRepository.isValidWord(word)) return;
                     room.setActiveWord(word);
                     room.setRoundActive(true);
                     broadcast(room,
@@ -125,8 +128,9 @@ public class GameEndpoint {
             e.printStackTrace();
         }
     }
-    @OnClose
-    public void onClose(Session session, @PathParam("roomId") String roomId) {
+    @Override
+    public void onClose(Session session, CloseReason reason) {
+        String roomId = session.getPathParameters().get("roomId");
         RoomState room = rooms.get(roomId);
         if (room == null) return;
 
@@ -140,7 +144,7 @@ public class GameEndpoint {
         }
     }
 
-    @OnError
+    @Override
     public void onError(Session session, Throwable t) {
         t.printStackTrace();
     }
@@ -161,7 +165,7 @@ public class GameEndpoint {
                         ",\"toplamTur\":5,\"duration\":80}",
                 null);
 
-        List<String> words = gameFacade.threeWords();
+        List<String> words = gameRepository.threeWords();
         if (words.isEmpty()) {
             broadcast(room, "{\"tip\":\"SISTEM\",\"mesaj\":\"Kelime havuzu bos. Veritabanina game_words kaydi ekleyin.\"}", null);
             return;
@@ -251,7 +255,7 @@ public class GameEndpoint {
     }
     private void endGame(RoomState room) {
         if (!room.isHistorySaved()) {
-            gameFacade.saveHistory(room.getRoomCode(), room.getPlayerNames(), room.getRankingJson(), room.getRoundNumber());
+            gameRepository.saveHistory(room.getRoomCode(), room.getPlayerNames(), room.getRankingJson(), room.getRoundNumber());
             room.setHistorySaved(true);
         }
         broadcast(room,
@@ -261,8 +265,8 @@ public class GameEndpoint {
 
     private void ensurePersistentRoom(String roomId) {
         try {
-            if (gameFacade.findRoomByCode(roomId) == null) {
-                gameFacade.createRoom(roomId);
+            if (gameRepository.findRoomByCode(roomId) == null) {
+                gameRepository.createRoom(roomId);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -298,6 +302,3 @@ public class GameEndpoint {
         }
     }
 }
-
-
-

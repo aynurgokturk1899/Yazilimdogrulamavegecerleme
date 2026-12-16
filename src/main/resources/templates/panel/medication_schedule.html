@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/doctor_template :: layout('panel/medication_schedule')}">
+<th:block th:fragment="title">İlaç Programı Yönetimi - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css">
+        <link rel="stylesheet" th:href="@{/css/doctor-pills.css}">
+    </th:block>
+<th:block th:fragment="header-text">
+
+        <h2>İlaç Programı Yönetimi</h2>
+        <p>Hastalarınız için günlük ve haftalık ilaç tedavisi planlayın</p>
+    </th:block>
+<th:block th:fragment="header-right">
+        <a class="btn-back" th:href="@{/panel/doctor_dashboard}">
+            <i class="fas fa-arrow-left"></i> Geri Dön
+        </a>
+    </th:block>
+<th:block th:fragment="content">
+        <div class="panel">
+            <div style="padding:18px 24px 0; display:flex; align-items:center; justify-content:space-between;">
+                <div class="step-row" style="margin-bottom:0;">
+                    <div class="step-num">1</div>
+                    <div class="step-title">Hasta Seçin</div>
+                    <th:block th:if="${!(@medicationService.selectedPatient == null)}">
+                        <span class="selected-badge"><i class="fas fa-check"></i><span th:text="${@medicationService.selectedPatient.username}"></span> seçildi</span>
+                    </th:block>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="patient-grid">
+                    <th:block th:each="h : ${@doctorService.myPatients}">
+                        <form method="post" th:action="@{/panel/medication_schedule}">
+                            <a th:class="|patient-kart ${@medicationService.selectedPatient != null and @medicationService.selectedPatient.id == h.id ? 'secili' : ''}|" th:href="@{/panel/medication_schedule(patientId=${h.id})}">
+                                <div class="patient-avatar"><span th:text="${h.username.substring(0,1).toUpperCase()}"></span></div>
+                                <div>
+                                    <div class="patient-adi"><span th:text="${h.username}"></span></div>
+                                    <div class="patient-tc"><span th:text="${h.tcNo}"></span></div>
+                                </div>
+                                <th:block th:if="${@medicationService.selectedPatient != null and @medicationService.selectedPatient.id == h.id}">
+                                    <i class="fas fa-check-circle check-ico"></i>
+                                </th:block>
+                            </a>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <th:block th:if="${!(@medicationService.selectedPatient == null)}">
+            <div class="panel" style="border-top:3px solid var(--cyan);">
+                <div class="panel-body">
+                    <div class="step-row">
+                        <div class="step-num">2</div>
+                        <div class="step-title">Yeni İlaç Ekle</div>
+                    </div>
+                    <form id="addMedicationForm" method="post" th:action="@{/panel/medication_schedule}"><input type="hidden" name="patientId" th:value="${param.patientId}">
+                        <div class="form-grid">
+                            <div>
+                                <label class="form-label-sm">İlaç Adı</label>
+                                <input placeholder="İlaç Adı" required="true" class="form-ctrl" name="medicationName" th:value="${@medicationService.newMedication.medicationName}" type="text">
+                            </div>
+                            <div>
+                                <label class="form-label-sm">Dozaj</label>
+                                <input placeholder="Dozaj" class="form-ctrl" name="dosage" th:value="${@medicationService.newMedication.dosage}" type="text">
+                            </div>
+                            <div>
+                                <label class="form-label-sm">Gün</label>
+                                <select class="form-ctrl" name="day"><option value="Her Gün" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Her Gün'}">Her Gün</option><option value="Pazartesi" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Pazartesi'}">Pazartesi</option><option value="Salı" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Salı'}">Salı</option><option value="Çarşamba" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Çarşamba'}">Çarşamba</option><option value="Perşembe" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Perşembe'}">Perşembe</option><option value="Cuma" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Cuma'}">Cuma</option><option value="Cumartesi" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Cumartesi'}">Cumartesi</option><option value="Pazar" th:selected="${#strings.toString(@medicationService.newMedication.day) == 'Pazar'}">Pazar</option></select>
+                            </div>
+                            <div>
+                                <label class="form-label-sm">Periyot</label>
+                                <select class="form-ctrl" name="period"><option value="Sabah (Tok)" th:selected="${#strings.toString(@medicationService.newMedication.period) == 'Sabah (Tok)'}">Sabah (Tok)</option><option value="Öğle (Tok)" th:selected="${#strings.toString(@medicationService.newMedication.period) == 'Öğle (Tok)'}">Öğle (Tok)</option><option value="Akşam (Tok)" th:selected="${#strings.toString(@medicationService.newMedication.period) == 'Akşam (Tok)'}">Akşam (Tok)</option><option value="Gece" th:selected="${#strings.toString(@medicationService.newMedication.period) == 'Gece'}">Gece</option></select>
+                            </div>
+                            <button class="btn-add" type="submit">Programa Ekle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="step-row">
+                        <div class="step-num grey">3</div>
+                        <div class="step-title">Mevcut Tedavi Planı</div>
+                    </div>
+                    <th:block th:if="${!(#lists.isEmpty(@medicationService.medicationList))}">
+                        <table class="dtable">
+                            <thead>
+                            <tr>
+                                <th>İlaç Adı</th>
+                                <th>Dozaj</th>
+                                <th>Gün</th>
+                                <th>Periyot</th>
+                                <th>İşlem</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <th:block th:each="i : ${@medicationService.medicationList}">
+                                <tr>
+                                    <td style="font-weight:700;"><span th:text="${i.medicationName}"></span></td>
+                                    <td><span class="tag tag-cyan"><span th:text="${i.dosage}"></span></span></td>
+                                    <td><span class="tag tag-blue"><span th:text="${i.day}"></span></span></td>
+                                    <td><span class="tag tag-green"><span th:text="${i.period}"></span></span></td>
+                                    <td>
+                                        <form method="post" th:action="@{/panel/medication_schedule}"><input type="hidden" name="patientId" th:value="${param.patientId}">
+                                            <button onclick="return confirmPillDelete()" class="btn-del" type="submit" name="remove" th:value="${i.id}" formnovalidate="formnovalidate">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </th:block>
+                            </tbody>
+                        </table>
+                    </th:block>
+                </div>
+            </div>
+        </th:block>
+    </th:block>
+<th:block th:fragment="extra-js">
+        <script th:src="@{/js/doctor-pills.js}"></script>
+    </th:block>
+</html>

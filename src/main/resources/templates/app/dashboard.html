@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/template :: layout('app/dashboard')}">
+<th:block th:fragment="title">Hasta Portalı - Sağlık Takip</th:block>
+<th:block th:fragment="extra-css"></th:block>
+<th:block th:fragment="avatar-area">
+        <div class="avatar" onclick="openModal()" title="Profilimi Görüntüle">🩺</div>
+        <div class="avatar-tooltip">Profili aç</div>
+    </th:block>
+<th:block th:fragment="content">
+
+        <div class="page-header">
+            <div>
+                <h2>Merhaba, <span><span th:text="${session.user.username}"></span></span> 👋</h2>
+                <p style="margin:4px 0 0;color:#5eead4;font-size:0.85rem;font-weight:600;">Bugünkü sağlık özetiniz aşağıda</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="day-badge"><span class="status-dot"></span><span th:text="${@patientService.todayName}"></span></span>
+                <span style="background:#134e4a;color:#5eead4;border-radius:30px;padding:6px 16px;font-size:0.78rem;font-weight:700;">HASTA</span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="expert-card doctor">
+                    <div class="expert-icon"><i class="fas fa-user-md"></i></div>
+                    <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#93c5fd;margin-bottom:4px;">Sorumlu Doktor</div>
+                    <th:block th:if="${!(@patientService.assignedDoctor == null)}">
+                        <div style="font-size:1.05rem;font-weight:800;color:#1e3a8a;">Dr. <span th:text="${@patientService.assignedDoctor.username}"></span></div>
+                        <div style="font-size:0.8rem;color:#64748b;margin-top:3px;"><i class="fas fa-hospital me-1"></i><span th:text="${@patientService.assignedDoctor.hospital}"></span></div>
+                    </th:block>
+                    <th:block th:if="${(@patientService.assignedDoctor == null)}">
+                        <div style="color:#94a3b8;font-size:0.85rem;">Henüz atanmış doktor yok</div>
+                    </th:block>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="expert-card dietitian">
+                    <div class="expert-icon"><i class="fas fa-leaf"></i></div>
+                    <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#86efac;margin-bottom:4px;">Sorumlu Diyetisyen</div>
+                    <th:block th:if="${!(@patientService.assignedDietitian == null)}">
+                        <div style="font-size:1.05rem;font-weight:800;color:#14532d;">Dyt. <span th:text="${@patientService.assignedDietitian.username}"></span></div>
+                        <div style="font-size:0.8rem;color:#64748b;margin-top:3px;"><i class="fas fa-hospital me-1"></i><span th:text="${@patientService.assignedDietitian.hospital}"></span></div>
+                    </th:block>
+                    <th:block th:if="${(@patientService.assignedDietitian == null)}">
+                        <div style="color:#94a3b8;font-size:0.85rem;">Henüz atanmış diyetisyen yok</div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card mb-4">
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <div class="section-icon" style="background:#e0f2fe;color:#0369a1;"><i class="fas fa-clock"></i></div>
+                    <div>
+                        <div style="font-weight:800;font-size:0.95rem;">Bugünkü İlaçlarınız</div>
+                        <div style="font-size:0.75rem;color:#94a3b8;"><span th:text="${@patientService.todayName}"></span> günü için planlanmış</div>
+                    </div>
+                </div>
+                <a class="btn-outline-sm btn-teal" th:href="@{/app/patient_medications}">
+                    <i class="fas fa-arrow-right"></i> Tüm Çizelge
+                </a>
+            </div>
+            <th:block th:if="${!(#lists.isEmpty(@patientService.dailyMedications))}">
+                <table class="custom-table">
+                    <thead><tr><th>İlaç Adı</th><th>Dozaj</th><th>Periyot</th></tr></thead>
+                    <tbody>
+                    <th:block th:each="i : ${@patientService.dailyMedications}">
+                        <tr>
+                            <td><strong><i class="fas fa-capsules me-2" style="color:#0ea5e9;"></i><span th:text="${i.medicationName}"></span></strong></td>
+                            <td><span class="pill pill-sky"><span th:text="${i.dosage}"></span></span></td>
+                            <td><span style="color:#64748b;font-size:0.85rem;"><span th:text="${i.period}"></span></span></td>
+                        </tr>
+                    </th:block>
+                    </tbody>
+                </table>
+            </th:block>
+            <th:block th:if="${(#lists.isEmpty(@patientService.dailyMedications))}">
+                <div class="empty-state">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <p style="margin:0;font-size:0.88rem;">Bugün için planlanmış ilacınız yok</p>
+                </div>
+            </th:block>
+        </div>
+
+        <div class="section-card mb-4">
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <div class="section-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-utendeletes"></i></div>
+                    <div>
+                        <div style="font-weight:800;font-size:0.95rem;">Bugünkü Beslenme Planı</div>
+                        <div style="font-size:0.75rem;color:#94a3b8;">Diyetisyeniniz tarafından hazırlandı</div>
+                    </div>
+                </div>
+                <a class="btn-outline-sm btn-green" th:href="@{/app/patient_meals}">
+                    <i class="fas fa-calendar-week"></i> Haftalık Menü
+                </a>
+            </div>
+            <th:block th:if="${!(#lists.isEmpty(@mealService.todayMeals))}">
+                <table class="custom-table">
+                    <thead><tr><th>Öğün</th><th>İçerik / Porsiyon</th></tr></thead>
+                    <tbody>
+                    <th:block th:each="y : ${@mealService.todayMeals}">
+                        <tr>
+                            <td><span class="pill pill-teal"><i class="fas fa-sun" style="font-size:0.7rem;"></i><span th:text="${y.mealName}"></span></span></td>
+                            <td style="font-size:0.88rem;"><span th:text="${y.portion}"></span></td>
+                        </tr>
+                    </th:block>
+                    </tbody>
+                </table>
+            </th:block>
+            <th:block th:if="${(#lists.isEmpty(@mealService.todayMeals))}">
+                <div class="empty-state">
+                    <i class="fas fa-hamburger"></i>
+                    <p style="margin:0;font-size:0.88rem;">Bugün için beslenme planı girilmemiş</p>
+                </div>
+            </th:block>
+        </div>
+
+        <div class="section-card mb-4">
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <div class="section-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-gamepad"></i></div>
+                    <div>
+                        <div style="font-weight:800;font-size:0.95rem;">Sağlık Eğlence &amp; Çizim Odası</div>
+                        <div style="font-size:0.75rem;color:#94a3b8;">Diğer hastalarla kelime tahmin yarışı</div>
+                    </div>
+                </div>
+                <a style="background:#fff7ed;color:#c2410c;border-color:#ffedd5;text-decoration:none;display:inline-flex;align-items:center;" class="btn-outline-sm btn-teal" th:href="@{/app/game_room}">
+                    <i class="fas fa-play me-1"></i> Odaya Giriş Yap
+                </a>
+            </div>
+            <div style="padding:12px;font-size:0.85rem;color:#64748b;line-height:1.5;">
+                <i class="fas fa-info-circle text-warning me-1"></i> Sağlık terimlerini tuval üzerine çizerek anlatın veya gelen çizimleri doğru tahmin ederek puan toplayın!
+            </div>
+        </div>
+
+        <div class="msg-cta">
+            <div class="msg-cta-text">
+                <h5>Uzmanlarınıza Soru Sorun</h5>
+                <p>Doktorunuza veya diyetisyeninize doğrudan mesaj gönderin</p>
+                <th:block th:if="${@messageService.incomingMessages.size() gt 0}">
+                    <span class="msg-badge" style="margin-top:8px;display:inline-block;">
+                        <i class="fas fa-bell me-1"></i><span th:text="${@messageService.incomingMessages.size()}"></span> okunmamış mesaj
+                    </span>
+                </th:block>
+            </div>
+            <a class="btn-cta" th:href="@{/app/send_message}">
+                <i class="fas fa-paper-plane"></i> Mesajlarıma Git
+            </a>
+        </div>
+
+    </th:block>
+<th:block th:fragment="modals">
+        <div id="profilModal" class="profil-modal-overlay" onclick="checkOverlayClick(event, this)">
+            <div class="profil-modal">
+                <div class="profil-modal-header">
+                    <button class="close-btn" type="button" onclick="closeModal()"><i class="fas fa-times"></i></button>
+                    <div class="profil-avatar-lg">🩺</div>
+                    <h5><span th:text="${session.user.username}"></span></h5>
+                    <small><span th:text="${session.user.email}"></span></small>
+                </div>
+                <div class="profil-modal-body">
+                    <span class="section-badge"><i class="fas fa-lock"></i> Mevcut Bilgilerim</span>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="profil-info-row">
+                                <div class="profil-info-icon"><i class="fas fa-id-card"></i></div>
+                                <div>
+                                    <div class="profil-info-label">TC Kimlik</div>
+                                    <div class="profil-info-val"><span th:text="${session.user.tcNo}"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="profil-info-row">
+                                <div class="profil-info-icon"><i class="fas fa-birthday-cake"></i></div>
+                                <div>
+                                    <div class="profil-info-label">Doğum Tarihi</div>
+                                    <div class="profil-info-val"><span th:text="${session.user.birthDate}"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="profil-info-row">
+                                <div class="profil-info-icon"><i class="fas fa-ruler-vertical"></i></div>
+                                <div>
+                                    <div class="profil-info-label">Boy</div>
+                                    <div class="profil-info-val">
+                                        <span th:text="${!(#lists.isEmpty(session.user.height))
+                                                ? session.user.height.concat(' cm') : '—'}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="profil-info-row">
+                                <div class="profil-info-icon"><i class="fas fa-weight"></i></div>
+                                <div>
+                                    <div class="profil-info-label">Kilo</div>
+                                    <div class="profil-info-val">
+                                        <span th:text="${!(#lists.isEmpty(session.user.weight))
+                                                ? session.user.weight.concat(' kg') : '—'}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+                    <span class="section-badge"><i class="fas fa-edit"></i> Bilgileri Güncelle</span>
+
+                    <form id="profilForm" method="post" th:action="@{/app/dashboard}">
+                        <div class="alert alert-info" th:if="${notice}" th:text="${notice}"></div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12">
+                                <label class="profil-label">Mevcut Hastalıklar / Sağlık Notları</label>
+                                <textarea rows="3" placeholder="Varsa kronik hastalıklarınızı veya belirtmek istediğiniz notları yazınız..." class="profil-input" name="healthInfo" th:text="${@profileService.healthInfo}"></textarea>
+                            </div>
+                            <div class="col-6">
+                                <label class="profil-label">Boy (cm)</label>
+                                <input placeholder="örn: 175" class="profil-input" name="height" th:value="${@profileService.height}" type="text">
+                            </div>
+                            <div class="col-6">
+                                <label class="profil-label">Kilo (kg)</label>
+                                <input placeholder="örn: 70" class="profil-input" name="weight" th:value="${@profileService.weight}" type="text">
+                            </div>
+                            <div class="col-6">
+                                <label class="profil-label">Telefon</label>
+                                <input placeholder="05xx xxx xx xx" class="profil-input" name="phone" th:value="${@profileService.phone}" type="text">
+                            </div>
+                            <div class="col-6">
+                                <label class="profil-label">E-posta</label>
+                                <input class="profil-input" name="email" th:value="${@profileService.email}" type="text">
+                            </div>
+                            <div class="col-6">
+                                <label class="profil-label">Cinsiyet</label>
+                                <select class="profil-input" name="gender"><option value="">Seçiniz</option><option value="Erkek" th:selected="${#strings.toString(@profileService.gender) == 'Erkek'}">Erkek</option><option value="Kadın" th:selected="${#strings.toString(@profileService.gender) == 'Kadın'}">Kadın</option></select>
+                            </div>
+                            <div class="col-6">
+                                <label class="profil-label">Yeni Şifre</label>
+                                <input placeholder="Değiştirmeyecekseniz boş bırakın" class="profil-input" name="newPassword" type="password">
+                            </div>
+                        </div>
+
+                        <button class="btn-profil-save" type="submit">💾 Değişiklikleri Kaydet
+
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+    </th:block>
+<th:block th:fragment="extra-js"></th:block>
+</html>
