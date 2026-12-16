@@ -1,0 +1,100 @@
+"""Select new input combinations with a local causal language model and check real HTTP responses."""
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+import numpy as np
+import requests
+
+from deploy import running
+from model import REVISION, load
+
+
+class Reply(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.text = ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "span" and (self.depth or dict(attrs).get("class") == "reply"):
+            self.depth += 1
+
+    def handle_endtag(self, tag):
+        if tag == "span" and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.text += data
+
+
+def choose(tokenizer, model, covered, goal, variants):
+    # Constrain the model to one of three labels. Never execute model output as code.
+    options = "\n".join(f"{label}. {question}" for label, question in zip("ABC", variants))
+    prompt = (f"<|im_start|>user\nAs QA engineer, select the most useful extra Turkish input for: {goal}. "
+              f"Existing tests: {covered}.\n{options}\nAnswer A, B or C.<|im_end|>\n<|im_start|>assistant\n")
+    ids = np.array([tokenizer.encode(prompt).ids], dtype=np.int64)
+    inputs = {"input_ids": ids, "attention_mask": np.ones_like(ids),
+              "position_ids": np.arange(ids.size, dtype=np.int64)[None, :]}
+    for node in model.get_inputs():
+        if node.name.startswith("past_key_values."):
+            inputs[node.name] = np.empty((1, node.shape[1], 0, node.shape[3]), dtype=np.float32)
+    logits = model.run(["logits"], inputs)[0][0, -1]
+    scores = [float(logits[tokenizer.encode(label).ids[0]]) for label in "ABC"]
+    if not np.isfinite(scores).all():
+        raise ValueError("Invalid LLM scores")
+    return variants[int(np.argmax(scores))], scores
+
+
+def run(jar, report):
+    xml = jar.parent / "surefire-reports/TEST-service.PlanAssistantTest.xml"
+    covered = ", ".join(case.attrib["name"] for case in ET.parse(xml).iter("testcase"))
+    if not covered:
+        raise ValueError("Missing assistant test results")
+    report["existing_tests"] = covered
+    tokenizer, model = load()
+    cases = [
+        ("reject two dates", ["Bugün ve yarın planım", "BUGÜN yarın menü", "yarın bugün ilaçlarım"], "Tek bir gün seçin"),
+        ("blank input", ["", "   ", "\t"], "1–200"),
+        ("more than 200 characters", ["x" * 201, "a" * 210, "b" * 250], "1–200"),
+        ("unknown topic", ["Hava nasıl?", "abcxyz", "Merhaba"], "Örneğin"),
+        ("meal query", ["BUGÜN MENÜ", "yarın kahvaltı", "bugün yemek"], "Öğünler"),
+    ]
+    with running(jar, "agent-server") as root, requests.Session() as client:
+        client.trust_env = False
+        credentials = dict(username="agentUser", password="agent-test")
+        for path, data, destination in [
+            ("/auth/register", dict(credentials, role="PATIENT", phone="05000000002"), "/auth/login"),
+            ("/auth/login", dict(credentials, selectedRole="PATIENT"), "/app/dashboard"),
+        ]:
+            result = client.post(root + path, data=data, timeout=15)
+            if result.status_code != 200 or result.url != root + destination:
+                raise RuntimeError(f"Setup failed at {path}")
+        for goal, variants, expected in cases:
+            question, scores = choose(tokenizer, model, covered, goal, variants)
+            response = client.post(root + "/app/ai_assistant", data={"question": question},
+                                   allow_redirects=False, timeout=15)
+            parser = Reply()
+            parser.feed(response.content.decode("utf-8"))
+            passed = response.status_code == 200 and expected in parser.text
+            report["cases"].append(dict(goal=goal, question=question, logits=scores,
+                                        expected=expected, actual=parser.text, passed=passed))
+            print("PASS" if passed else "FAIL", goal)
+    if not all(case["passed"] for case in report["cases"]):
+        raise AssertionError("Assistant response mismatch. See target/agent-report.json")
+
+
+if __name__ == "__main__":
+    report = {"model": "SmolLM2-135M-Instruct", "revision": REVISION, "cases": [], "passed": False}
+    try:
+        run(Path(sys.argv[1]), report)
+        report["passed"] = True
+    except Exception as error:
+        report["error"] = type(error).__name__
+        raise
+    finally:
+        Path("target/agent-report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

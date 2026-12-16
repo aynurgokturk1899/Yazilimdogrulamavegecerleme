@@ -1,0 +1,52 @@
+# Sağlık takip uygulaması
+
+Spring Boot MVC, Thymeleaf ve JPA ile çalışan uygulama için Java 21 ve Maven Wrapper kullanılır.
+Yerel deneme için PowerShell'de aşağıdaki komutları çalıştırın.
+
+```powershell
+.\mvnw.cmd -B -ntp package
+java -jar target/demo6.jar --spring.profiles.active=local
+```
+
+[Uygulamayı açın](http://localhost:8081). Yerel profil bellekte H2 kullanır ve kapanınca veriler silinir.
+PostgreSQL için yerel profili kaldırın, mevcut şemayı hazırlayın ve DB_URL, DB_USERNAME, DB_PASSWORD ortam değişkenlerini tanımlayın.
+Parolayı Git deposuna eklemeyin.
+
+## GitHub Actions
+
+Her push, pull request ve elle başlatmada aynı iş içinde sırayla aşağıdaki adımlar çalışır.
+Bir adım başarısız olursa sonraki test ve dağıtım adımları atlanır. Rapor yükleme adımı hata durumunda da çalışır.
+
+| Aşama | Doğrulama |
+| --- | --- |
+| Derleme | Maven çalıştırılabilir JAR üretir. |
+| Birim | JUnit ve Mockito ile servisler, oturum filtresi ve oyun mantığı sınanır. |
+| Entegrasyon | Gömülü Tomcat ve H2 üzerinde rol, HTTP, veritabanı ve WebSocket akışları sınanır. |
+| Selenium | Chrome hasta kaydı, giriş, öğün sorgusu, çıkış ve korumalı sayfaya yeniden erişimi dener. |
+| AI ajanı | SmolLM2 mevcut asistan testi adlarını okuyup beş gereksinim için üçer aday arasından birer girdi seçer. |
+| Test ortamına dağıtım | main dalında başarılı push veya elle çalıştırma sonrasında JAR ayrı dizine kopyalanır, başlatılır ve üç HTTP kontrolünden sonra kapatılır. |
+
+GitHub Actions çalışmasının Artifacts bölümündeki **test-reports** arşivi Surefire XML ve metin raporlarını, ajan sonuçlarını ve varsa dağıtım günlüklerini içerir.
+Başarılı dağıtımın **verified-demo6** arşivi aynı JAR dosyasını 14 gün saklar. Geçici ortam kalıcı bir web adresi sağlamaz.
+
+## Tüm aşamaları yerelde tekrarlama
+
+Java 21, Chrome, Python 3.12 ve ilk indirmeler için internet gerekir. Çalışan JAR kilitliyse ayrı bir çalışma kopyası kullanın.
+PowerShell'de komutları sırayla çalıştırın ve hata olursa sonraki aşamaya geçmeyin.
+
+```powershell
+.\mvnw.cmd -B -ntp -DskipTests clean package
+.\mvnw.cmd -B -ntp '-Dtest=service.*Test' test
+.\mvnw.cmd -B -ntp '-Dtest=ApplicationTest' test
+.\mvnw.cmd -B -ntp '-Dtest=BrowserE2E' test
+python -m venv target/agent-env
+.\target\agent-env\Scripts\python.exe -m pip install -r ci/requirements.txt
+.\target\agent-env\Scripts\python.exe ci/agent.py target/demo6.jar
+.\target\agent-env\Scripts\python.exe ci/deploy.py target/demo6.jar
+```
+
+[SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) sabit bir sürümden indirilir ve ONNX Runtime ile CPU üzerinde çalışır.
+Model, A/B/C etiketlerinin puanlarına göre seçim yapar. Ajan girdileri geçici hasta hesabıyla uygulamaya gönderir.
+Başarı kararı HTTP kodu ve yanıt metni için önceden tanımlanmış kurallara dayanır.
+Model çalışmazsa aşama başarısız olur. Gerçek hasta verileri veya harici LLM API anahtarı gerekmez.
+`target/agent-report.json` her seçim için puanları, girdiyi, beklenen ifadeyi ve gerçek yanıtı içerir.
