@@ -45,7 +45,10 @@ class BrowserE2E {
             wait.until(ExpectedConditions.urlToBe(root + "/app/dashboard"));
             driver.findElement(By.cssSelector("a[href='/app/ai_assistant']")).click();
             driver.findElement(By.id("question")).sendKeys("Bugünkü öğünlerim");
+            var previousReply = driver.findElement(By.cssSelector(".reply"));
             driver.findElement(By.cssSelector(".compose button")).click();
+            wait.until(ExpectedConditions.stalenessOf(previousReply));
+            wait.until(ExpectedConditions.textToBePresentInElementLocated(By.cssSelector(".reply"), "Öğünler"));
             assertThat(driver.findElement(By.cssSelector(".reply")).getText())
                     .contains("Öğünler", "Kayıt bulunamadı.");
 
