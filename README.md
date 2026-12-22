@@ -22,8 +22,8 @@ Bir adım başarısız olursa sonraki test ve dağıtım adımları atlanır. Ra
 | Derleme | Maven çalıştırılabilir JAR üretir. |
 | Birim | JUnit ve Mockito ile servisler, oturum filtresi ve oyun mantığı sınanır. |
 | Entegrasyon | Gömülü Tomcat ve H2 üzerinde rol, HTTP, veritabanı ve WebSocket akışları sınanır. |
-| Selenium | Chrome hasta kaydı, giriş, öğün sorgusu, çıkış ve korumalı sayfaya yeniden erişimi dener. |
-| AI ajanı | SmolLM2 mevcut asistan testi adlarını okuyup beş gereksinim için üçer aday arasından birer girdi seçer. |
+| Selenium | Chrome yanlış parola, yinelenen kullanıcı adı, oturumsuz erişim, hasta kaydı, giriş, öğün sorgusu, çıkış ve korumalı sayfaya yeniden erişimi dener. |
+| AI ajanı | SmolLM2 mevcut asistan testi adlarını okuyup beş gereksinim için üçer aday arasından birer girdi seçer. Ayrıca üç soruyu ifade seçeneklerinden adım adım oluşturur. |
 | Test ortamına dağıtım | main dalında başarılı push veya elle çalıştırma sonrasında JAR ayrı dizine kopyalanır, başlatılır ve üç HTTP kontrolünden sonra kapatılır. |
 
 GitHub Actions çalışmasının Artifacts bölümündeki **test-reports** arşivi Surefire XML ve metin raporlarını, ajan sonuçlarını ve varsa dağıtım günlüklerini içerir.
@@ -50,3 +50,23 @@ Model, A/B/C etiketlerinin puanlarına göre seçim yapar. Ajan girdileri geçic
 Başarı kararı HTTP kodu ve yanıt metni için önceden tanımlanmış kurallara dayanır.
 Model çalışmazsa aşama başarısız olur. Gerçek hasta verileri veya harici LLM API anahtarı gerekmez.
 `target/agent-report.json` her seçim için puanları, girdiyi, beklenen ifadeyi ve gerçek yanıtı içerir.
+
+## JaCoCo ve Allure
+
+GitHub Actions test başarısız olsa da rapor üretmeyi dener. `test-reports` arşivinde JaCoCo için `site/jacoco`, Allure için `site/allure-maven-plugin` ve `allure-results` klasörleri bulunur. AI sonuçları ayrı olarak `agent-report.json` dosyasındadır.
+
+Yerelde boş bir çalışma kopyasında Java testlerini ve raporları tek komutla çalıştırabilirsiniz. Chrome gerekir. Maven clean işlemi target altındaki yerel Python ortamını ve model önbelleğini de siler. Mevcut ortamı korumak için ayrı bir kopya kullanın. Clean olmadan çalıştırıldığında önceki kapsam verileri ve Allure sonuçları birikebilir.
+
+```powershell
+.\mvnw.cmd -B -ntp clean verify allure:report
+```
+
+JaCoCo için `target/site/jacoco/index.html` dosyasını açın. Kapsam yalnızca Maven test sürecini içerir. Zorunlu alt sınır tanımlanmadı.
+
+Allure raporunu yerel sunucuyla görüntülemek için aşağıdaki komutu çalıştırıp http://127.0.0.1:8090 adresini açın.
+
+```powershell
+python -m http.server 8090 --bind 127.0.0.1 --directory target/site/allure-maven-plugin
+```
+
+Bir test başarısız olursa Java testlerini yeniden başlatmadan `.\mvnw.cmd jacoco:report allure:report` komutuyla mevcut sonuçlardan rapor oluşturabilirsiniz. Selenium, test sırasındaki hatalarda tarayıcı ekran görüntüsünü Allure raporuna eklemeyi dener.

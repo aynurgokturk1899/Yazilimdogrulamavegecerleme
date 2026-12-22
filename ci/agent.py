@@ -49,6 +49,29 @@ def choose(tokenizer, model, covered, goal, variants):
     return variants[int(np.argmax(scores))], scores
 
 
+def generate_cases(tokenizer, model, covered):
+    # Compose a question one phrase at a time. Keep assertions independent of the model.
+    days = ["bugün", "YARIN", "Bugün,"]
+    topics = ["ilaçlarım", "menü", "planım"]
+    requests_to_show = ["göster", "listele", "göster!"]
+    scenarios = [
+        ("combined plan", [days, ["ilaç ve öğün", "menü + reçete", "hap ve yemek"], requests_to_show],
+         ["Öğünler", "İlaçlar"]),
+        ("unsupported date", [["dün", "gelecek hafta", "pazar"], topics, requests_to_show],
+         ["Tek bir gün seçin"]),
+        ("reject plan edits", [days, topics, ["değiştir", "azalt", "artır"]],
+         ["Yalnızca kayıtlı planı gösterebilirim"]),
+    ]
+    for goal, slots, expected in scenarios:
+        parts, scores = [], []
+        for options in slots:
+            prompt = f"{goal}. Continue this question: {' '.join(parts)}"
+            phrase, logits = choose(tokenizer, model, covered, prompt, options)
+            parts.append(phrase)
+            scores.append(logits)
+        yield goal, " ".join(parts), scores, expected
+
+
 def run(jar, report):
     xml = jar.parent / "surefire-reports/TEST-service.PlanAssistantTest.xml"
     covered = ", ".join(case.attrib["name"] for case in ET.parse(xml).iter("testcase"))
@@ -73,15 +96,18 @@ def run(jar, report):
             result = client.post(root + path, data=data, timeout=15)
             if result.status_code != 200 or result.url != root + destination:
                 raise RuntimeError(f"Setup failed at {path}")
-        for goal, variants, expected in cases:
-            question, scores = choose(tokenizer, model, covered, goal, variants)
+        inputs = [(goal, *choose(tokenizer, model, covered, goal, variants), [expected])
+                  for goal, variants, expected in cases]
+        inputs.extend(generate_cases(tokenizer, model, covered))
+        for goal, question, scores, expected in inputs:
             response = client.post(root + "/app/ai_assistant", data={"question": question},
                                    allow_redirects=False, timeout=15)
             parser = Reply()
             parser.feed(response.content.decode("utf-8"))
-            passed = response.status_code == 200 and expected in parser.text
+            passed = response.status_code == 200 and all(text in parser.text for text in expected)
             report["cases"].append(dict(goal=goal, question=question, logits=scores,
-                                        expected=expected, actual=parser.text, passed=passed))
+                                        status=response.status_code, expected=expected,
+                                        actual=parser.text, passed=passed))
             print("PASS" if passed else "FAIL", goal)
     if not all(case["passed"] for case in report["cases"]):
         raise AssertionError("Assistant response mismatch. See target/agent-report.json")

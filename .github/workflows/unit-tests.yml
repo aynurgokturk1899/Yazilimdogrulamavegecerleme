@@ -41,6 +41,12 @@ jobs:
         run: python -m pip install -r ci/requirements.txt
       - name: AI agent tests
         run: python ci/agent.py target/demo6.jar
+      - name: Generate JaCoCo coverage
+        if: always()
+        run: bash ./mvnw -B -ntp jacoco:report
+      - name: Generate Allure report
+        if: always()
+        run: bash ./mvnw -B -ntp allure:report
       - name: Deploy to temporary test environment and verify
         if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: python ci/deploy.py target/demo6.jar
@@ -59,6 +65,9 @@ jobs:
           name: test-reports
           path: |
             target/surefire-reports/
+            target/site/jacoco/
+            target/site/allure-maven-plugin/
+            target/allure-results/
             target/agent-report.json
             target/agent-server.log
             target/deployment.log
