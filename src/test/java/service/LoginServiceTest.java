@@ -79,4 +79,13 @@ class LoginServiceTest {
         assertTrue(session.isInvalid());
         assertNull(service.getLoggedInUser());
     }
+
+    @Test
+    void successfulLoginChangesExistingSessionId() {
+        String originalId = request.getSession().getId();
+
+        assertLogin(RoleEnum.PATIENT, "/app/dashboard");
+
+        assertNotEquals(originalId, request.getSession().getId());
+    }
 }

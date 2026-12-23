@@ -63,4 +63,21 @@ class GameFlowTest {
             endpoint.onClose(player, null);
         }
     }
+
+    @Test
+    void duplicateCorrectGuessDoesNotEndRoundEarly() {
+        RoomState room = new RoomState();
+        Session first = mock(Session.class);
+        Session second = mock(Session.class);
+        room.addSession(mock(Session.class));
+        room.addSession(first);
+        room.addSession(second);
+        room.nextDrawer();
+
+        room.markCorrectGuess(first);
+        room.markCorrectGuess(first);
+        assertFalse(room.allGuessedCorrectly());
+        room.markCorrectGuess(second);
+        assertTrue(room.allGuessedCorrectly());
+    }
 }

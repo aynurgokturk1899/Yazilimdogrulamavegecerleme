@@ -59,4 +59,13 @@ class PlanAssistantTest {
         assertTrue(tomorrow.contains("Weekly") && !tomorrow.contains("Daily"));
         assertFalse(bot.lookup(user,"İlaçlarım",monday.minusDays(6)).contains("Weekly"));
     }
+
+    @Test
+    void acceptsExactlyTwoHundredCharactersButRejectsOneMore() {
+        PlanAssistant bot = new PlanAssistant(null, null);
+        String question = "x".repeat(200);
+
+        assertTrue(bot.lookup(user, question, monday).contains("Örneğin"));
+        assertTrue(bot.lookup(user, question + "x", monday).contains("1–200"));
+    }
 }

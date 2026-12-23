@@ -122,4 +122,16 @@ class BrowserE2E {
         driver.get(root + "/app/dashboard");
         wait.until(ExpectedConditions.urlToBe(root + "/auth/login"));
     }
+
+    @Test
+    void patientOpeningDoctorPanelReturnsToPatientDashboard() {
+        createPatient("panelPatient", "05000000006");
+        login("panelPatient", "browser-test");
+        wait.until(ExpectedConditions.urlToBe(root + "/app/dashboard"));
+
+        driver.get(root + "/panel/doctor_dashboard");
+
+        wait.until(ExpectedConditions.urlToBe(root + "/app/dashboard"));
+        assertThat(driver.findElement(By.cssSelector("a[href='/app/ai_assistant']")).isDisplayed()).isTrue();
+    }
 }

@@ -57,4 +57,13 @@ class MealServiceTest {
 
         assertSame(meal, service.getFridayMeals().get(0));
     }
+
+    @Test
+    void signedInPatientGetsOwnMealsWhenNoPatientIsSelected() {
+        user.setRole(RoleEnum.PATIENT);
+        MealSchedule meal = new MealSchedule();
+        when(repository.getDailyMeals(7L, "Cuma")).thenReturn(List.of(meal));
+
+        assertEquals(List.of(meal), service.getFridayMeals());
+    }
 }

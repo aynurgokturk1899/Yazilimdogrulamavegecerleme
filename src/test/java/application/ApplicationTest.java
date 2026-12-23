@@ -116,4 +116,18 @@ class ApplicationTest {
         assertThat(get("/app/patient_medications").body()).contains("Sample");
         assertThat(post("/app/ai_assistant", "question=plan").statusCode()).isEqualTo(200);
     }
+
+    @Test
+    void logoutRevokesDashboardAccessForSameClient() throws Exception {
+        String credentials = "username=logoutPatient&password=test";
+        assertThat(post("/auth/register", credentials + "&role=PATIENT&phone=05000000007").statusCode())
+                .isEqualTo(302);
+        assertThat(post("/auth/login", credentials + "&selectedRole=PATIENT").statusCode()).isEqualTo(302);
+        assertThat(get("/app/dashboard").statusCode()).isEqualTo(200);
+
+        assertThat(post("/auth/logout", "").statusCode()).isEqualTo(302);
+        var response = get("/app/dashboard");
+        assertThat(response.statusCode()).isEqualTo(302);
+        assertThat(response.headers().firstValue("Location").orElseThrow()).endsWith("/auth/login");
+    }
 }

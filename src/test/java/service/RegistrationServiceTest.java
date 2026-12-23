@@ -56,4 +56,14 @@ class RegistrationServiceTest {
         verify(repository).create(doctor);
         verify(repository, never()).createConnection(any(), any());
     }
+
+    @Test
+    void patientCanRegisterWithoutSelectingSpecialists() {
+        service.init();
+
+        assertEquals("login", service.register());
+
+        verify(repository).create(service.getNewUser());
+        verify(repository, never()).createConnection(any(), any());
+    }
 }

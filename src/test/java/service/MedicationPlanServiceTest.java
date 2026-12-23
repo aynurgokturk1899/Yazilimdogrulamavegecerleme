@@ -47,4 +47,19 @@ class MedicationPlanServiceTest {
         assertSame(patient, service.getSelectedPatient());
         assertSame(entry, service.getMedicationList().get(0));
     }
+
+    @Test
+    void initLoadsSignedInPatientsOwnSchedule() {
+        User patient = new User();
+        patient.setId(12L);
+        patient.setRole(enums.RoleEnum.PATIENT);
+        request.getSession().setAttribute("user", patient);
+        MedicationSchedule entry = new MedicationSchedule();
+        when(repository.getAllPatientMedications(12L)).thenReturn(List.of(entry));
+
+        service.init();
+
+        assertSame(patient, service.getSelectedPatient());
+        assertEquals(List.of(entry), service.getMedicationList());
+    }
 }
