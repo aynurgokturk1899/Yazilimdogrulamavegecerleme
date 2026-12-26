@@ -1,5 +1,10 @@
 pipeline {
-    agent { label 'windows || built-in' }
+    agent {
+        node {
+            label 'windows || built-in'
+            customWorkspace 'C:/JenkinsWorkspace/ilk-CI-CD'
+        }
+    }
     options {
         disableConcurrentBuilds()
         timeout(time: 40, unit: 'MINUTES')
