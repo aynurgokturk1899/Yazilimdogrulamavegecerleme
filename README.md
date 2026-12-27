@@ -1,6 +1,16 @@
 # Sağlık takip uygulaması
 
 Spring Boot MVC, Thymeleaf ve JPA ile çalışan uygulama için Java 21 ve Maven Wrapper kullanılır.
+## PostgreSQL ile normal kullanım
+
+PowerShell'de proje dizininden `.\start-postgres.ps1` komutunu çalıştırın. Betik mevcut JAR'ı kullanır, yoksa derler. Kaynak kod değiştiğinde önce `.\mvnw.cmd -B -ntp -DskipTests package` ile yeniden derleyin. `DB_PASSWORD` tanımlı değilse parolayı gizli olarak sorar. Parolayı dosyaya yazmaz.
+
+[Giriş](http://127.0.0.1:8082/auth/login) · [Kayıt](http://127.0.0.1:8082/auth/register)
+
+Varsayılan bağlantı `localhost:5432/saglik_db3`, kullanıcı `postgres`. `DB_URL` ve `DB_USERNAME` ortam değişkenleri bu değerleri değiştirebilir. Şema önceden oluşturulmuş olmalıdır. pgAdmin'de kayıtlar **saglik_db3 → Schemas → public → Tables → users** altında görünür.
+
+## Geçici H2 test ortamı
+
 Yerel deneme için PowerShell'de aşağıdaki komutları çalıştırın.
 
 ```powershell
