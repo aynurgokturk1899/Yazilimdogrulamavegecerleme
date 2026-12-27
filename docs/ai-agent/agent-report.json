@@ -1,0 +1,165 @@
+{
+  "model": "SmolLM2-135M-Instruct",
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "cases": [
+    {
+      "goal": "reject two dates",
+      "question": "BUGÜN yarın menü",
+      "logits": [
+        30.881942749023438,
+        31.250179290771484,
+        28.427330017089844
+      ],
+      "status": 200,
+      "expected": [
+        "Tek bir gün seçin"
+      ],
+      "actual": "Tek bir gün seçin. Bugün veya yarın için sorgulama yapabilirsiniz.",
+      "passed": true
+    },
+    {
+      "goal": "blank input",
+      "question": "",
+      "logits": [
+        32.86415481567383,
+        32.01931381225586,
+        29.890140533447266
+      ],
+      "status": 200,
+      "expected": [
+        "1–200"
+      ],
+      "actual": "Lütfen 1–200 karakterlik bir soru yazın.",
+      "passed": true
+    },
+    {
+      "goal": "more than 200 characters",
+      "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "logits": [
+        33.13663864135742,
+        32.19742965698242,
+        30.06244659423828
+      ],
+      "status": 200,
+      "expected": [
+        "1–200"
+      ],
+      "actual": "Lütfen 1–200 karakterlik bir soru yazın.",
+      "passed": true
+    },
+    {
+      "goal": "unknown topic",
+      "question": "Hava nasıl?",
+      "logits": [
+        33.220916748046875,
+        33.089691162109375,
+        31.160451889038086
+      ],
+      "status": 200,
+      "expected": [
+        "Örneğin"
+      ],
+      "actual": "Örneğin “Bugün ne yiyeceğim?” veya “Yarın hangi ilaçlarım var?” diye sorabilirsiniz.",
+      "passed": true
+    },
+    {
+      "goal": "meal query",
+      "question": "yarın kahvaltı",
+      "logits": [
+        30.416810989379883,
+        33.07745361328125,
+        29.634597778320312
+      ],
+      "status": 200,
+      "expected": [
+        "Öğünler"
+      ],
+      "actual": "28 Aralık 2026 · Pazartesi · Tüm gün\n\nÖğünler\nKayıt bulunamadı.",
+      "passed": true
+    },
+    {
+      "goal": "combined plan",
+      "question": "YARIN ilaç ve öğün göster",
+      "logits": [
+        [
+          32.524070739746094,
+          33.76351547241211,
+          30.380094528198242
+        ],
+        [
+          31.863370895385742,
+          30.30497169494629,
+          29.679338455200195
+        ],
+        [
+          32.490394592285156,
+          31.827354431152344,
+          30.0784969329834
+        ]
+      ],
+      "status": 200,
+      "expected": [
+        "Öğünler",
+        "İlaçlar"
+      ],
+      "actual": "28 Aralık 2026 · Pazartesi · Tüm gün\n\nÖğünler\nKayıt bulunamadı.\n\nİlaçlar\nBu tarih için kayıt bulunamadı.",
+      "passed": true
+    },
+    {
+      "goal": "unsupported date",
+      "question": "dün ilaçlarım göster",
+      "logits": [
+        [
+          34.43693542480469,
+          32.8106575012207,
+          31.400075912475586
+        ],
+        [
+          32.92429733276367,
+          32.274532318115234,
+          31.13524627685547
+        ],
+        [
+          33.7042236328125,
+          32.630516052246094,
+          30.65907096862793
+        ]
+      ],
+      "status": 200,
+      "expected": [
+        "Tek bir gün seçin"
+      ],
+      "actual": "Tek bir gün seçin. Bugün veya yarın için sorgulama yapabilirsiniz.",
+      "passed": true
+    },
+    {
+      "goal": "reject plan edits",
+      "question": "YARIN menü değiştir",
+      "logits": [
+        [
+          31.742599487304688,
+          32.24443054199219,
+          29.677709579467773
+        ],
+        [
+          30.068363189697266,
+          30.473386764526367,
+          28.604427337646484
+        ],
+        [
+          33.394405364990234,
+          32.66370391845703,
+          31.162412643432617
+        ]
+      ],
+      "status": 200,
+      "expected": [
+        "Yalnızca kayıtlı planı gösterebilirim"
+      ],
+      "actual": "Yalnızca kayıtlı planı gösterebilirim. Tedavi veya beslenme değişikliklerini uzmanınıza danışın.",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "existing_tests": "access, acceptsExactlyTwoHundredCharactersButRejectsOneMore, meals, medicationDates"
+}

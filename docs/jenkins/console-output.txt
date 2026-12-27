@@ -1,0 +1,48 @@
+[Pipeline] { (Declarative: Checkout SCM)
+Checking out Revision ec9059d3975ddcdb05ad3603db730200aec516e6 (refs/remotes/origin/main)
+[Pipeline] { (Build)
+[INFO] BUILD SUCCESS
+[INFO] Total time:  9.084 s
+[Pipeline] { (Unit tests)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.208 s -- in service.GameFlowTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.187 s -- in service.LoginServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in service.MealServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in service.MedicationPlanServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in service.PlanAssistantTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in service.RegistrationServiceTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  10.457 s
+[Pipeline] { (Integration tests)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.55 s -- in application.ApplicationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  19.698 s
+[Pipeline] { (Selenium E2E)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.73 s -- in application.BrowserE2E
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  36.107 s
+[Pipeline] { (AI agent)
+PASS reject two dates
+PASS blank input
+PASS more than 200 characters
+PASS unknown topic
+PASS meal query
+PASS combined plan
+PASS unsupported date
+PASS reject plan edits
+[Pipeline] { (Reports)
+[INFO] BUILD SUCCESS
+[INFO] Total time:  1.546 s
+[INFO] BUILD SUCCESS
+[INFO] Total time:  21.431 s
+[Pipeline] { (Temporary test deployment)
+PASS /
+PASS /auth/register
+PASS /app/dashboard
+Archiving artifacts
+[Pipeline] { (Declarative: Post Actions)
+Recording test results
+Archiving artifacts
+Finished: SUCCESS
