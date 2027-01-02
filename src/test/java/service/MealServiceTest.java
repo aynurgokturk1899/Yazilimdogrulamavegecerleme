@@ -12,6 +12,7 @@ import repository.MealRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Öğün planı yönetimi")
 class MealServiceTest {
     private final MealRepository repository = mock(MealRepository.class);
     private final MockHttpServletRequest request = new MockHttpServletRequest();

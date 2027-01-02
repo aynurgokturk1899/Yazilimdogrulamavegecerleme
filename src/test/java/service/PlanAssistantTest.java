@@ -3,6 +3,7 @@ package service;
 import entity.*;
 import enums.RoleEnum;
 import repository.*;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Proxy;
 import java.sql.Date;
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
+@DisplayName("Plan asistanı sorguları")
 class PlanAssistantTest {
 
     final User user = new User();
@@ -20,14 +22,18 @@ class PlanAssistantTest {
         user.setRole(RoleEnum.PATIENT);
     }
 
-    @Test void access() {
+    @DisplayName("Doktor ve oturumsuz kullanıcı plan sorguladığında giriş uyarısı alır")
+    @Test
+    void access() {
         PlanAssistant bot = new PlanAssistant(null, null);
         user.setRole(RoleEnum.DOCTOR);
         assertTrue(bot.lookup(user,"planım", monday).contains("giriş"));
         assertTrue(bot.lookup(null,"planım", monday).contains("giriş"));
     }
 
-    @Test void meals() {
+    @DisplayName("Bugünün öğünleri farklı ifadelerle sorulduğunda aynı hasta ve gün sorgulanır")
+    @Test
+    void meals() {
         MealRepository meals = (MealRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
             new Class[]{MealRepository.class}, (p,m,args) -> {
                 assertArrayEquals(new Object[]{42L,"Pazartesi"},args);
@@ -38,7 +44,9 @@ class PlanAssistantTest {
         assertTrue(bot.lookup(user,"Bugünkü öğünlerim",monday).contains("Öğünler"));
     }
 
-    @Test void medicationDates() {
+    @DisplayName("İlaçlar sorgulanan güne ve başlangıç ile bitiş tarihlerine göre gösterilir")
+    @Test
+    void medicationDates() {
         MedicationSchedule daily = new MedicationSchedule();
         daily.setDay("Her Gün");
         daily.setMedicationName("Daily");
@@ -60,6 +68,7 @@ class PlanAssistantTest {
         assertFalse(bot.lookup(user,"İlaçlarım",monday.minusDays(6)).contains("Weekly"));
     }
 
+    @DisplayName("Asistan 200 karakterlik soruyu kabul eder ve 201 karakterlik soruyu reddeder")
     @Test
     void acceptsExactlyTwoHundredCharactersButRejectsOneMore() {
         PlanAssistant bot = new PlanAssistant(null, null);

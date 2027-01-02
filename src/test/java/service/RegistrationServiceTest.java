@@ -11,6 +11,7 @@ import repository.UserRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Kullanıcı kaydı ve uzman seçimi")
 class RegistrationServiceTest {
     private final UserRepository repository = mock(UserRepository.class);
     private final MockHttpServletRequest request = new MockHttpServletRequest();
@@ -85,7 +86,7 @@ class RegistrationServiceTest {
         verify(repository).createConnection(8L, 3L);
     }
 
-    @DisplayName("doktor kaydı oluşturur ve giriş sayfasına yönlendirir")
+    @DisplayName("Doktor kaydedilirken hasta için yapılan uzman seçimleri dikkate alınmaz")
     @Test
     void doctorRegistrationIgnoresPatientSelections() {
         User doctor = service.getNewUser();

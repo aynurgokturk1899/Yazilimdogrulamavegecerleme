@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
 import org.openqa.selenium.OutputType;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.PageLoadStrategy;
@@ -25,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
+@DisplayName("Tarayıcıda uçtan uca kullanıcı işlemleri")
 class BrowserE2E {
     @LocalServerPort
     int port;
@@ -88,11 +90,13 @@ class BrowserE2E {
         driver.findElement(By.cssSelector("#loginForm button")).click();
     }
 
+    @DisplayName("Hasta, doktor onayından sonra doktorun eklediği ilacı görür")
     @Test
     void patientReadsMedicationAfterDoctorApproval() {
         approveAndPublishPlan("DOCTOR", "selectedDoctorId", "doctor", "05000000011", "05000000012");
     }
 
+    @DisplayName("Hasta, diyetisyen onayından sonra diyetisyenin eklediği öğünü görür")
     @Test
     void patientReadsMealAfterDietitianApproval() {
         approveAndPublishPlan("DIETITIAN", "selectedDietitianId", "dietitian", "05000000013", "05000000014");
@@ -141,6 +145,7 @@ class BrowserE2E {
                 .extracting(element -> element.getDomProperty("textContent")).contains(marker);
     }
 
+    @DisplayName("Oturumsuz ziyaretçi hasta paneli yerine giriş formunu görür")
     @Test
     void anonymousVisitorIsRedirectedToLogin() {
         driver.get(root + "/app/dashboard");
@@ -148,6 +153,7 @@ class BrowserE2E {
         assertThat(driver.findElement(By.id("loginForm")).isDisplayed()).isTrue();
     }
 
+    @DisplayName("Yanlış şifreyle giriş denemesi hasta paneline erişim sağlamaz")
     @Test
     void wrongPasswordDoesNotCreateSession() {
         createPatient("wrongPasswordPatient", "05000000003");
@@ -157,6 +163,7 @@ class BrowserE2E {
         wait.until(ExpectedConditions.urlToBe(root + "/auth/login"));
     }
 
+    @DisplayName("Telefon farklı olsa bile kayıtlı kullanıcı adıyla yeni hesap açılamaz")
     @Test
     void duplicateUsernameWithDifferentPhoneIsRejected() {
         createPatient("duplicatePatient", "05000000004");
@@ -165,6 +172,7 @@ class BrowserE2E {
         assertThat(driver.getCurrentUrl()).isEqualTo(root + "/auth/register");
     }
 
+    @DisplayName("Hasta kayıt olur, giriş yapar, planını sorgular ve çıkış yapar")
     @Test
     void patientRegistersSignsInChecksPlanAndSignsOut() {
         createPatient("browserPatient", "05000000001");
@@ -185,6 +193,7 @@ class BrowserE2E {
         wait.until(ExpectedConditions.urlToBe(root + "/auth/login"));
     }
 
+    @DisplayName("Doktor panelini açmaya çalışan hasta kendi paneline döner")
     @Test
     void patientOpeningDoctorPanelReturnsToPatientDashboard() {
         createPatient("panelPatient", "05000000006");

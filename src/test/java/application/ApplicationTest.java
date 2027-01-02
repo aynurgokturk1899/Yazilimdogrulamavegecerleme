@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CompletableFuture;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
+@DisplayName("Web uygulaması entegrasyon testleri")
 class ApplicationTest {
     @LocalServerPort
     int port;
@@ -29,12 +31,14 @@ class ApplicationTest {
                 .timeout(Duration.ofSeconds(15)).build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    @DisplayName("Giriş ve kayıt formları kullanıcı adı alanıyla görüntülenir")
     @Test
     void rendersThymeleafForms() throws Exception {
         assertThat(get("/auth/login").body()).contains("loginForm", "name=\"username\"");
         assertThat(get("/auth/register").body()).contains("registerForm", "name=\"username\"");
     }
 
+    @DisplayName("Oturum açmayan ziyaretçi giriş sayfasına yönlendirilir")
     @Test
     void redirectsAnonymousVisitors() throws Exception {
         for (String path : new String[]{"/", "/app/dashboard", "/panel/doctor_dashboard"}) {
@@ -44,6 +48,7 @@ class ApplicationTest {
         }
     }
 
+    @DisplayName("Oyun odası WebSocket üzerinden yanıt verir")
     @Test
     void opensGameRoom() throws Exception {
         var reply = new CompletableFuture<String>();
@@ -68,6 +73,7 @@ class ApplicationTest {
                 .POST(HttpRequest.BodyPublishers.ofString(data)).build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    @DisplayName("Uzman onayından sonra hasta kendi öğünlerini, ilaçlarını ve mesajlarını görür")
     @Test
     void rendersRolePages(@org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate db) throws Exception {
         var ids = new java.util.HashMap<String, Long>();
@@ -118,6 +124,7 @@ class ApplicationTest {
         assertThat(post("/app/ai_assistant", "question=plan").statusCode()).isEqualTo(200);
     }
 
+    @DisplayName("Kullanıcı adı, TC numarası veya telefon tek başına eşleşirse kayıt reddedilir")
     @Test
     void registrationChecksEachUniqueFieldIndependently() throws Exception {
         String base = "&role=PATIENT&password=test";
@@ -135,6 +142,7 @@ class ApplicationTest {
                 .statusCode()).isEqualTo(302);
     }
 
+    @DisplayName("Çıkış yapan kullanıcı aynı istemciyle hasta paneline erişemez")
     @Test
     void logoutRevokesDashboardAccessForSameClient() throws Exception {
         String credentials = "username=logoutPatient&password=test";

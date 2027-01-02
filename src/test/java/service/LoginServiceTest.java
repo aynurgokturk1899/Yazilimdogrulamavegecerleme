@@ -11,6 +11,7 @@ import repository.UserRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Kullanıcı girişi, çıkışı ve oturum yönetimi")
 class LoginServiceTest {
     private final UserRepository repository = mock(UserRepository.class);
     private final MockHttpServletRequest request = new MockHttpServletRequest();
@@ -45,20 +46,20 @@ class LoginServiceTest {
         assertEquals("Giriş başarısız!", request.getAttribute("notice"));
     }
 
-    @DisplayName("hastanın başarıllı giriş yapması")
+    @DisplayName("Başarılı girişte hasta kendi paneline yönlendirilir")
     @Test
     void patientOpensDashboard() {
         assertLogin(RoleEnum.PATIENT, "/app/dashboard");
     }
 
 
-    @DisplayName("doktorun başarıllı giriş yapması")
+    @DisplayName("Başarılı girişte doktor kendi paneline yönlendirilir")
     @Test
     void doctorOpensDoctorPanel() {
         assertLogin(RoleEnum.DOCTOR, "/panel/doctor_dashboard");
     }
 
-    @DisplayName("diyetisyen başarıllı giriş yapması")
+    @DisplayName("Başarılı girişte diyetisyen kendi paneline yönlendirilir")
     @Test
     void dietitianOpensDietitianPanel() {
         assertLogin(RoleEnum.DIETITIAN, "/panel/dietitian_dashboard");
@@ -79,19 +80,19 @@ class LoginServiceTest {
     }
 
 
-    @DisplayName("hatalı şifre ile giriş denemesi")
+    @DisplayName("Yanlış şifreyle giriş reddedilir ve hata mesajı gösterilir")
     @Test
     void wrongPasswordShowsError() {
         assertRejected("demo", "wrong-pass");
     }
 
-    @DisplayName("bilinmeyen kullanıcı ile giriş denemesi")
+    @DisplayName("Bilinmeyen kullanıcıyla giriş reddedilir ve hata mesajı gösterilir")
     @Test
     void unknownUserShowsError() {
         assertRejected("unknown", "test-pass");
     }
 
-    @DisplayName("çıkış yapıldığında oturum geçersiz kılınır ve önbelleğe alınmış kullanıcı temizlenir")
+    @DisplayName("Çıkışta oturum geçersiz kılınır ve servisteki kullanıcı bilgisi temizlenir")
     @Test
     void logoutInvalidatesSessionAndClearsCachedUser() {
         User user = new User();
@@ -104,7 +105,7 @@ class LoginServiceTest {
         assertNull(service.getLoggedInUser());
     }
 
-    @DisplayName("başarılı giriş yapıldığında mevcut oturum kimliği değiştirilir")
+    @DisplayName("Başarılı girişte mevcut oturum kimliği değiştirilir")
     @Test
     void successfulLoginChangesExistingSessionId() {
         String originalId = request.getSession().getId();

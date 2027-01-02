@@ -45,4 +45,4 @@ Otomatik oturum açma.
 - [AuthController.java](../src/main/java/controller/AuthController.java)
 - [register.html](../src/main/resources/templates/auth/register.html)
 
-İlgili testler • [RegistrationServiceTest.java](../src/test/java/service/RegistrationServiceTest.java), [BrowserE2E.java](../src/test/java/application/BrowserE2E.java)
+İlgili testler • [RegistrationServiceTest.java](../src/test/java/service/RegistrationServiceTest.java), [RegistrationSelectionsTest.java](../src/test/java/service/RegistrationSelectionsTest.java), [BrowserE2E.java](../src/test/java/application/BrowserE2E.java)

@@ -5,6 +5,7 @@ import endpoint.RoomState;
 import entity.GameRoom;
 import filter.SessionFilter;
 import jakarta.websocket.Session;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -16,7 +17,9 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Oyun odası ve tur akışı")
 class GameFlowTest {
+    @DisplayName("Misafir oyun lobisini açamaz ve kodla odaya katılamaz")
     @Test
     void guestCannotOpenLobbyOrJoinByCode() throws Exception {
         for (String code : new String[]{"", "ABC"}) {
@@ -33,6 +36,7 @@ class GameFlowTest {
         }
     }
 
+    @DisplayName("İlk çizim sırası odaya ilk katılan oyuncuya verilir")
     @Test
     void firstPlayerDrawsFirst() {
         RoomState room = new RoomState();
@@ -45,6 +49,7 @@ class GameFlowTest {
         assertSame(creator, room.getDrawerSession());
     }
 
+    @DisplayName("Mevcut odaya katılınca ikinci bir oda oluşturulmaz")
     @Test
     void joiningExistingRoomDoesNotCreateDuplicate() {
         GameRepository games = mock(GameRepository.class);
@@ -64,6 +69,7 @@ class GameFlowTest {
         }
     }
 
+    @DisplayName("Aynı oyuncunun doğru tahmini tekrarlaması turu erken bitirmez")
     @Test
     void duplicateCorrectGuessDoesNotEndRoundEarly() {
         RoomState room = new RoomState();

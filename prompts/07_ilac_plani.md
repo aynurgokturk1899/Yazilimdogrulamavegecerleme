@@ -38,4 +38,4 @@ Doz önerisi.
 - [MedicationSchedule.java](../src/main/java/entity/MedicationSchedule.java)
 - [patient_medications.html](../src/main/resources/templates/app/patient_medications.html)
 
-İlgili testler • [MedicationPlanServiceTest.java](../src/test/java/service/MedicationPlanServiceTest.java), [PlanAssistantTest.java](../src/test/java/service/PlanAssistantTest.java)
+İlgili testler • [MedicationPlanServiceTest.java](../src/test/java/service/MedicationPlanServiceTest.java), [PlanAssistantTest.java](../src/test/java/service/PlanAssistantTest.java), [MedicationServiceTest.java](../src/test/java/service/MedicationServiceTest.java), [WeeklyScheduleTest.java](../src/test/java/service/WeeklyScheduleTest.java)

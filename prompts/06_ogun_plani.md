@@ -46,4 +46,4 @@ Kalori hesabı.
 - [MealRepository.java](../src/main/java/repository/MealRepository.java)
 - [patient_meals.html](../src/main/resources/templates/app/patient_meals.html)
 
-İlgili testler • [MealServiceTest.java](../src/test/java/service/MealServiceTest.java)
+İlgili testler • [MealServiceTest.java](../src/test/java/service/MealServiceTest.java), [WeeklyScheduleTest.java](../src/test/java/service/WeeklyScheduleTest.java)

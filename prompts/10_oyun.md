@@ -38,4 +38,4 @@ Yeni puanlama sistemi.
 - [RoomState.java](../src/main/java/endpoint/RoomState.java)
 - [game_room.html](../src/main/resources/templates/app/game_room.html)
 
-İlgili testler • [GameFlowTest.java](../src/test/java/service/GameFlowTest.java), [ApplicationTest.java](../src/test/java/application/ApplicationTest.java)
+İlgili testler • [GameFlowTest.java](../src/test/java/service/GameFlowTest.java), [ApplicationTest.java](../src/test/java/application/ApplicationTest.java), [RoomStateTest.java](../src/test/java/service/RoomStateTest.java)

@@ -3,6 +3,7 @@ package service;
 import entity.User;
 import entity.MedicationSchedule;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import repository.MedicationRepository;
@@ -10,12 +11,14 @@ import repository.MedicationRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("İlaç planı ve günlük listeleme")
 class MedicationPlanServiceTest {
     private final MedicationRepository repository = mock(MedicationRepository.class);
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final MedicationPlanService service = new MedicationPlanService(repository, request);
 
 
+    @DisplayName("Pazartesi listesine yalnızca gün adı eşleşen ilaçlar büyük küçük harf ayrımı yapılmadan eklenir")
     @Test
     void mondayIncludesOnlyMatchingDaysIgnoringCase() {
         MedicationSchedule monday = new MedicationSchedule();
@@ -30,12 +33,14 @@ class MedicationPlanServiceTest {
         assertTrue(service.getSundayMedications().isEmpty());
     }
 
+    @DisplayName("İlaç planı bulunamadığında boş liste döner")
     @Test
     void missingScheduleProducesEmptyList() {
         service.setMedicationList(null);
         assertTrue(service.getMondayMedications().isEmpty());
     }
 
+    @DisplayName("Hasta seçildiğinde o hastanın ilaç planı yüklenir")
     @Test
     void loadingPatientFetchesTheirSchedule() {
         User patient = new User();
@@ -48,6 +53,7 @@ class MedicationPlanServiceTest {
         assertSame(entry, service.getMedicationList().get(0));
     }
 
+    @DisplayName("Başlangıçta oturum açan hastanın kendi ilaç planı yüklenir")
     @Test
     void initLoadsSignedInPatientsOwnSchedule() {
         User patient = new User();

@@ -5,6 +5,7 @@ import entity.User;
 import org.mockito.ArgumentCaptor;
 import repository.MessageRepository;
 import enums.RoleEnum;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import repository.UserRepository;
@@ -12,12 +13,14 @@ import repository.UserRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Mesaj gönderimi ve alıcı kontrolü")
 class MessageServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final MessageRepository messages = mock(MessageRepository.class);
     private final MessageService service = new MessageService(messages, users, request);
 
+    @DisplayName("İçerik boşsa veya alıcı seçilmemişse mesaj gönderilmez")
     @Test
     void blankContentAndMissingRecipientPreventSending() {
         request.getSession().setAttribute("user", new User());
@@ -31,6 +34,7 @@ class MessageServiceTest {
         verifyNoInteractions(messages, users);
     }
 
+    @DisplayName("Alıcı kaydı bulunamadığında mesaj kaydedilmez")
     @Test
     void missingRecipientRecordPreventsWrite() {
         request.getSession().setAttribute("user", new User());
@@ -41,6 +45,7 @@ class MessageServiceTest {
         verifyNoInteractions(messages);
     }
 
+    @DisplayName("Hasta mesajı doğru gönderen ve alıcıyla kaydedilir ve form temizlenir")
     @Test
     void patientMessagePreservesParticipantsAndResetsForm() {
         User sender = new User();

@@ -3,6 +3,7 @@ package service;
 import java.util.List;
 import entity.User;
 import enums.RoleEnum;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import repository.UserRepository;
@@ -10,6 +11,7 @@ import repository.UserRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Doktor ve diyetisyen hasta onayları")
 class SpecialistApprovalTest {
     private final UserRepository users = mock(UserRepository.class);
     private final MockHttpServletRequest request = new MockHttpServletRequest();
@@ -28,6 +30,7 @@ class SpecialistApprovalTest {
         return patient;
     }
 
+    @DisplayName("Doktor onayından sonra hasta listesi ve bekleyen istek sayısı yenilenir")
     @Test
     void doctorApprovalRefreshesBothLists() {
         User patient = pendingPatient(RoleEnum.DOCTOR);
@@ -39,6 +42,7 @@ class SpecialistApprovalTest {
         assertEquals(List.of(patient), doctor.getMyPatients());
     }
 
+    @DisplayName("Diyetisyen onayından sonra hasta listesi ve bekleyen istek sayısı yenilenir")
     @Test
     void dietitianApprovalRefreshesBothLists() {
         User patient = pendingPatient(RoleEnum.DIETITIAN);
@@ -50,6 +54,7 @@ class SpecialistApprovalTest {
         assertEquals(List.of(patient), dietitian.getMyPatients());
     }
 
+    @DisplayName("Hasta uzman adına bağlantı isteği onaylayamaz")
     @Test
     void patientCannotApproveConnections() {
         User patient = new User();

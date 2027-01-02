@@ -37,4 +37,4 @@ Parola sıfırlama.
 - [SessionFilter.java](../src/main/java/filter/SessionFilter.java)
 - [login.html](../src/main/resources/templates/auth/login.html)
 
-İlgili testler • [LoginServiceTest.java](../src/test/java/service/LoginServiceTest.java), [ApplicationTest.java](../src/test/java/application/ApplicationTest.java), [BrowserE2E.java](../src/test/java/application/BrowserE2E.java)
+İlgili testler • [LoginServiceTest.java](../src/test/java/service/LoginServiceTest.java), [ApplicationTest.java](../src/test/java/application/ApplicationTest.java), [BrowserE2E.java](../src/test/java/application/BrowserE2E.java), [SessionFilterTest.java](../src/test/java/service/SessionFilterTest.java)

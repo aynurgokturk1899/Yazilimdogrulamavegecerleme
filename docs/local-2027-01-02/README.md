@@ -4,14 +4,16 @@ Java 21, H2 ve başsız Chrome ile yapılan yerel çalıştırmaların sonuçlar
 
 | Kontrol | Sonuç | Kanıt |
 |---|---:|---|
-| Birim | 45/45 | [Test listesi](suites.csv) |
+| Birim | 127/127 | [Test listesi](suites.csv) |
 | Entegrasyon | 6/6 | [Test listesi](suites.csv) |
 | Selenium | 7/7 | [Allure özeti](summary.json) |
 | Ajan hata analizi | 2/2 | [Python testleri](../../ci/test_agent.py) |
 | Yerel model ve HTTP | 8/8 | [Ajan raporu](agent-report.json) |
 | Geçici dağıtım | 3/3 | [JAR kontrolü](deploy-report.txt) |
 
-[JaCoCo kapsamı](jacoco.csv) Maven çalıştırmalarından toplandı. Allure yalnızca 58 Java testini içerir. Selenium testleri uzman onayından sonra plan ekleme ve hastanın kendi hesabından okumasını kapsayacak şekilde genişletilip tekrar çalıştırıldı.
+Toplam 150 kontrol geçti. Allure 140 Java testini içerir. İki Python testi ve sekiz ajan senaryosu ayrıca çalıştırıldı. Geçici dağıtım kontrolleri bu toplama dahil edilmedi.
+
+[JaCoCo raporunda](jacoco.csv) 1.124 satırdan 853’ü (%75,9) ve 370 daldan 248’i (%67,0) çalıştırıldı. Yeni testler haftalık takvimleri, asistanın tarih ve dil kurallarını, ilaç işlemlerini, kayıt seçimlerini, oturum yönlendirmelerini ve oyun odasını kapsıyor.
 
 ## Kontrollü hata örneği
 

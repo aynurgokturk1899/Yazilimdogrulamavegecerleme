@@ -101,10 +101,14 @@ def diagnose(tokenizer, model, case, log):
 
 
 def run(jar, report):
-    xml = jar.parent / "surefire-reports/TEST-service.PlanAssistantTest.xml"
-    covered = ", ".join(case.attrib["name"] for case in ET.parse(xml).iter("testcase"))
-    if not covered:
-        raise ValueError("Missing assistant test results")
+    names = []
+    for suite in ("PlanAssistantTest", "AssistantQueryTest"):
+        xml = jar.parent / f"surefire-reports/TEST-service.{suite}.xml"
+        cases = list(ET.parse(xml).iter("testcase"))
+        if not cases:
+            raise ValueError(f"Missing test results for {suite}")
+        names.extend(case.attrib["name"] for case in cases)
+    covered = ", ".join(names)
     report["existing_tests"] = covered
     tokenizer, model = load()
     cases = [

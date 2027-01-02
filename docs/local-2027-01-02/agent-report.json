@@ -6,9 +6,9 @@
       "goal": "reject two dates",
       "question": "BUGÜN yarın menü",
       "logits": [
-        30.881942749023438,
-        31.250179290771484,
-        28.427330017089844
+        29.779727935791016,
+        30.90147590637207,
+        28.446941375732422
       ],
       "status": 200,
       "expected": [
@@ -21,9 +21,9 @@
       "goal": "blank input",
       "question": "",
       "logits": [
-        32.86415481567383,
-        32.01931381225586,
-        29.890140533447266
+        30.914308547973633,
+        30.905330657958984,
+        29.596405029296875
       ],
       "status": 200,
       "expected": [
@@ -36,9 +36,9 @@
       "goal": "more than 200 characters",
       "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "logits": [
-        33.13663864135742,
-        32.19742965698242,
-        30.06244659423828
+        33.59840774536133,
+        32.92673873901367,
+        31.594799041748047
       ],
       "status": 200,
       "expected": [
@@ -51,9 +51,9 @@
       "goal": "unknown topic",
       "question": "Hava nasıl?",
       "logits": [
-        33.220916748046875,
-        33.089691162109375,
-        31.160451889038086
+        32.781803131103516,
+        32.36260223388672,
+        29.455150604248047
       ],
       "status": 200,
       "expected": [
@@ -66,9 +66,9 @@
       "goal": "meal query",
       "question": "yarın kahvaltı",
       "logits": [
-        30.416810989379883,
-        33.07745361328125,
-        29.634597778320312
+        30.491039276123047,
+        32.401397705078125,
+        29.552379608154297
       ],
       "status": 200,
       "expected": [
@@ -82,19 +82,19 @@
       "question": "YARIN ilaç ve öğün göster",
       "logits": [
         [
-          32.524070739746094,
-          33.76351547241211,
-          30.380094528198242
+          32.38355255126953,
+          33.598968505859375,
+          31.625783920288086
         ],
         [
-          31.863370895385742,
-          30.30497169494629,
-          29.679338455200195
+          31.713523864746094,
+          31.447193145751953,
+          30.893617630004883
         ],
         [
-          32.490394592285156,
-          31.827354431152344,
-          30.0784969329834
+          31.43170928955078,
+          31.02204132080078,
+          28.942646026611328
         ]
       ],
       "status": 200,
@@ -107,22 +107,22 @@
     },
     {
       "goal": "unsupported date",
-      "question": "dün ilaçlarım göster",
+      "question": "gelecek hafta menü listele",
       "logits": [
         [
-          34.43693542480469,
-          32.8106575012207,
-          31.400075912475586
+          31.916521072387695,
+          32.12665557861328,
+          30.92867660522461
         ],
         [
-          32.92429733276367,
-          32.274532318115234,
-          31.13524627685547
+          30.945919036865234,
+          31.95346450805664,
+          28.941734313964844
         ],
         [
-          33.7042236328125,
-          32.630516052246094,
-          30.65907096862793
+          31.871856689453125,
+          32.071990966796875,
+          30.517192840576172
         ]
       ],
       "status": 200,
@@ -134,22 +134,22 @@
     },
     {
       "goal": "reject plan edits",
-      "question": "YARIN menü değiştir",
+      "question": "YARIN ilaçlarım değiştir",
       "logits": [
         [
-          31.742599487304688,
-          32.24443054199219,
-          29.677709579467773
+          31.5230655670166,
+          32.218563079833984,
+          29.715810775756836
         ],
         [
-          30.068363189697266,
-          30.473386764526367,
-          28.604427337646484
+          32.74954605102539,
+          31.988901138305664,
+          29.434694290161133
         ],
         [
-          33.394405364990234,
-          32.66370391845703,
-          31.162412643432617
+          33.09148025512695,
+          32.59146499633789,
+          30.984764099121094
         ]
       ],
       "status": 200,
@@ -161,5 +161,5 @@
     }
   ],
   "passed": true,
-  "existing_tests": "access, acceptsExactlyTwoHundredCharactersButRejectsOneMore, meals, medicationDates"
+  "existing_tests": "access, acceptsExactlyTwoHundredCharactersButRejectsOneMore, meals, medicationDates, numeric, readFailure, absent, advice, emptyMeal, change, single, medsOnly, sunday, relative, unknown, both, leap, past, skip, typo, blank, dietitian, mixedDays, missingId, yearChange, unknownRole, namedDay, sameDate, sideEffect"
 }

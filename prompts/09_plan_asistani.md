@@ -35,4 +35,4 @@ Tıbbi tavsiye üretimi.
 - [PlanAssistant.java](../src/main/java/service/PlanAssistant.java)
 - [ai_assistant.html](../src/main/resources/templates/app/ai_assistant.html)
 
-İlgili testler • [PlanAssistantTest.java](../src/test/java/service/PlanAssistantTest.java)
+İlgili testler • [PlanAssistantTest.java](../src/test/java/service/PlanAssistantTest.java), [AssistantQueryTest.java](../src/test/java/service/AssistantQueryTest.java)
