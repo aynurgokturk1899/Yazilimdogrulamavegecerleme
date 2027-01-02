@@ -103,18 +103,36 @@ class ApplicationTest {
             assertThat(get("/panel/approval_list").body()).contains("PATIENT");
             assertThat(post("/panel/approval_list", "approve=" + patient).statusCode()).isEqualTo(302);
             assertThat(get(selected).body()).contains("PATIENT");
-            String fields = role.equals("DOCTOR") ? "medicationName=Sample&dosage=Test&period=Test" : "mealName=Sample&portion=Test";
+            String sample = role.equals("DOCTOR") ? "SamplePill" : "SampleMeal";
+            String fields = role.equals("DOCTOR") ? "medicationName=SamplePill&dosage=Test&period=Test" : "mealName=SampleMeal&portion=Test";
             assertThat(post(path, "patientId=" + patient + "&day=Pazartesi&" + fields).statusCode()).isEqualTo(302);
-            assertThat(get(selected).body()).contains("Sample");
+            assertThat(get(selected).body()).contains(sample);
             assertThat(post("/panel/expert_message", "recipientId=" + patient + "&messageContent=Hello")
                     .statusCode()).isEqualTo(302);
             post("/auth/logout", "");
         }
         post("/auth/login", "username=PATIENT&password=test&selectedRole=PATIENT");
         assertThat(get("/app/send_message").body()).contains("Hello");
-        assertThat(get("/app/patient_meals").body()).contains("Sample");
-        assertThat(get("/app/patient_medications").body()).contains("Sample");
+        assertThat(get("/app/patient_meals").body()).contains("SampleMeal").doesNotContain("SamplePill");
+        assertThat(get("/app/patient_medications").body()).contains("SamplePill").doesNotContain("SampleMeal");
         assertThat(post("/app/ai_assistant", "question=plan").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void registrationChecksEachUniqueFieldIndependently() throws Exception {
+        String base = "&role=PATIENT&password=test";
+        assertThat(post("/auth/register", "username=firstPerson&tcNo=10000000011&phone=05000000111" + base)
+                .statusCode()).isEqualTo(302);
+        for (String fields : new String[]{
+                "username=firstPerson&tcNo=10000000022&phone=05000000222",
+                "username=secondPerson&tcNo=10000000011&phone=05000000222",
+                "username=secondPerson&tcNo=10000000022&phone=05000000111"}) {
+            var response = post("/auth/register", fields + base);
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.body()).contains("zaten kayıtlı");
+        }
+        assertThat(post("/auth/register", "username=secondPerson&tcNo=10000000022&phone=05000000222" + base)
+                .statusCode()).isEqualTo(302);
     }
 
     @Test

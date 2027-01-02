@@ -2,6 +2,8 @@ package service;
 
 import entity.User;
 import enums.RoleEnum;
+
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import repository.UserRepository;
@@ -14,7 +16,7 @@ class RegistrationServiceTest {
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final RegistrationService service = new RegistrationService(repository, request);
 
-
+    @DisplayName("Kayıtlı kullanıcı adı, TC No veya telefon varsa hata gösterir ve kayıt oluşturmaz")
     @Test
     void duplicateRegistrationShowsErrorWithoutWriting() {
         User user = service.getNewUser();
@@ -28,6 +30,44 @@ class RegistrationServiceTest {
         verifyNoMoreInteractions(repository);
     }
 
+    @DisplayName("Kullanıcı kontrolü hata verirse kayıt işlemine devam etmez")
+    @Test
+    void lookupFailurePreventsRegistration() {
+        service.getNewUser().setUsername("demo");
+        var error = new IllegalStateException("Kullanıcı sorgulanamadı");
+        when(repository.userExists(eq("demo"), any(), any())).thenThrow(error);
+
+        assertSame(error, assertThrows(IllegalStateException.class, service::register));
+        verify(repository, never()).create(any());
+        verify(repository, never()).createConnection(any(), any());
+    }
+
+    @DisplayName("Hasta kaydedilemezse seçilen uzmanlarla bağlantı kurmaz")
+    @Test
+    void failedPatientCreationPreventsConnections() {
+        service.init();
+        service.setSelectedDoctorId(2L);
+        service.setSelectedDietitianId(3L);
+        var error = new IllegalStateException("Hasta kaydedilemedi");
+        doThrow(error).when(repository).create(service.getNewUser());
+
+        assertSame(error, assertThrows(IllegalStateException.class, service::register));
+        verify(repository, never()).createConnection(any(), any());
+    }
+
+    @DisplayName("Doktor ID sıfırsa ve diyetisyen ID negatifse hastayı bağlantısız kaydeder")
+    @Test
+    void invalidSpecialistIdsAreIgnored() {
+        service.init();
+        service.setSelectedDoctorId(0L);
+        service.setSelectedDietitianId(-1L);
+
+        assertEquals("login", service.register());
+        verify(repository).create(service.getNewUser());
+        verify(repository, never()).createConnection(any(), any());
+    }
+
+    @DisplayName("Yeni hastayı seçilen doktor ve diyetisyene bağlar")
     @Test
     void newPatientConnectsToBothSelectedSpecialists() {
         service.init();
@@ -45,6 +85,7 @@ class RegistrationServiceTest {
         verify(repository).createConnection(8L, 3L);
     }
 
+    @DisplayName("doktor kaydı oluşturur ve giriş sayfasına yönlendirir")
     @Test
     void doctorRegistrationIgnoresPatientSelections() {
         User doctor = service.getNewUser();
@@ -57,6 +98,8 @@ class RegistrationServiceTest {
         verify(repository, never()).createConnection(any(), any());
     }
 
+
+    @DisplayName("Uzman seçmeyen hastayı bağlantı oluşturmadan kaydeder")
     @Test
     void patientCanRegisterWithoutSelectingSpecialists() {
         service.init();

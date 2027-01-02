@@ -32,6 +32,7 @@ pipeline {
             steps {
                 bat 'python -m venv target\\venv'
                 bat 'target\\venv\\Scripts\\python.exe -m pip install -r ci\\requirements.txt'
+                bat 'target\\venv\\Scripts\\python.exe ci\\test_agent.py'
                 bat 'target\\venv\\Scripts\\python.exe ci\\agent.py target\\demo6.jar'
             }
         }

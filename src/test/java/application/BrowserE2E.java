@@ -16,6 +16,7 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.Select;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
@@ -61,6 +62,10 @@ class BrowserE2E {
 
     private void register(String username, String phone) {
         driver.get(root + "/auth/register");
+        submitRegistration(username, phone);
+    }
+
+    private void submitRegistration(String username, String phone) {
         driver.findElement(By.name("username")).sendKeys(username);
         driver.findElement(By.name("phone")).sendKeys(phone);
         driver.findElement(By.name("password")).sendKeys("browser-test");
@@ -73,10 +78,67 @@ class BrowserE2E {
     }
 
     private void login(String username, String password) {
-        driver.findElement(By.cssSelector("input[value='PATIENT']")).click();
+        login(username, password, "PATIENT");
+    }
+
+    private void login(String username, String password, String role) {
+        driver.findElement(By.cssSelector("input[value='" + role + "']")).click();
         driver.findElement(By.id("username")).sendKeys(username);
         driver.findElement(By.id("password")).sendKeys(password);
         driver.findElement(By.cssSelector("#loginForm button")).click();
+    }
+
+    @Test
+    void patientReadsMedicationAfterDoctorApproval() {
+        approveAndPublishPlan("DOCTOR", "selectedDoctorId", "doctor", "05000000011", "05000000012");
+    }
+
+    @Test
+    void patientReadsMealAfterDietitianApproval() {
+        approveAndPublishPlan("DIETITIAN", "selectedDietitianId", "dietitian", "05000000013", "05000000014");
+    }
+
+    private void approveAndPublishPlan(String role, String field, String panel, String expertPhone, String patientPhone) {
+        String expert = "expert" + panel;
+        String patient = "patientOf" + panel;
+        driver.get(root + "/auth/register");
+        new Select(driver.findElement(By.name("role"))).selectByValue(role);
+        submitRegistration(expert, expertPhone);
+        wait.until(ExpectedConditions.urlToBe(root + "/auth/login"));
+
+        driver.get(root + "/auth/register");
+        new Select(driver.findElement(By.name(field))).selectByVisibleText(expert);
+        submitRegistration(patient, patientPhone);
+        wait.until(ExpectedConditions.urlToBe(root + "/auth/login"));
+        login(expert, "browser-test", role);
+        String dashboard = root + "/panel/" + panel + "_dashboard";
+        wait.until(ExpectedConditions.urlToBe(dashboard));
+        driver.get(root + "/panel/approval_list");
+        var approve = By.xpath("//tr[contains(.,'" + patient + "')]//button[@name='approve']");
+        var button = wait.until(ExpectedConditions.elementToBeClickable(approve));
+        button.click();
+        wait.until(ExpectedConditions.stalenessOf(button));
+        assertThat(driver.findElements(approve)).isEmpty();
+        driver.get(dashboard);
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), patient));
+
+        boolean doctor = role.equals("DOCTOR");
+        String marker = doctor ? "BrowserPill" : "BrowserPortion";
+        driver.get(root + (doctor ? "/panel/medication_schedule" : "/panel/meal_schedule"));
+        driver.findElement(By.partialLinkText(patient)).click();
+        var form = driver.findElement(By.id(doctor ? "addMedicationForm" : "anaForm"));
+        form.findElement(By.name(doctor ? "medicationName" : "portion")).sendKeys(marker);
+        if (doctor) form.findElement(By.name("dosage")).sendKeys("Test");
+        form.findElement(By.cssSelector("button[type='submit']")).click();
+        wait.until(ExpectedConditions.stalenessOf(form));
+        driver.findElement(By.cssSelector("form[action='/auth/logout'] button")).click();
+        wait.until(ExpectedConditions.urlToBe(root + "/auth/login"));
+        login(patient, "browser-test");
+        wait.until(ExpectedConditions.urlToBe(root + "/app/dashboard"));
+        driver.get(root + (doctor ? "/app/patient_medications" : "/app/patient_meals"));
+        String item = doctor ? ".ilac-adi span" : ".oday-portion span";
+        assertThat(driver.findElements(By.cssSelector(item)))
+                .extracting(element -> element.getDomProperty("textContent")).contains(marker);
     }
 
     @Test

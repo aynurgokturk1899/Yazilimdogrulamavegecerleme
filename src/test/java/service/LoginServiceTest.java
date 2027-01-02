@@ -2,6 +2,8 @@ package service;
 
 import entity.User;
 import enums.RoleEnum;
+
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import repository.UserRepository;
@@ -32,21 +34,6 @@ class LoginServiceTest {
         assertSame(user, service.getLoggedInUser());
     }
 
-    @Test
-    void patientOpensDashboard() {
-        assertLogin(RoleEnum.PATIENT, "/app/dashboard");
-    }
-
-    @Test
-    void doctorOpensDoctorPanel() {
-        assertLogin(RoleEnum.DOCTOR, "/panel/doctor_dashboard");
-    }
-
-    @Test
-    void dietitianOpensDietitianPanel() {
-        assertLogin(RoleEnum.DIETITIAN, "/panel/dietitian_dashboard");
-    }
-
     private void assertRejected(String name, String password) {
         credentials(name, password, RoleEnum.PATIENT);
         when(repository.login(name, password, "PATIENT")).thenReturn(null);
@@ -58,16 +45,53 @@ class LoginServiceTest {
         assertEquals("Giriş başarısız!", request.getAttribute("notice"));
     }
 
+    @DisplayName("hastanın başarıllı giriş yapması")
+    @Test
+    void patientOpensDashboard() {
+        assertLogin(RoleEnum.PATIENT, "/app/dashboard");
+    }
+
+
+    @DisplayName("doktorun başarıllı giriş yapması")
+    @Test
+    void doctorOpensDoctorPanel() {
+        assertLogin(RoleEnum.DOCTOR, "/panel/doctor_dashboard");
+    }
+
+    @DisplayName("diyetisyen başarıllı giriş yapması")
+    @Test
+    void dietitianOpensDietitianPanel() {
+        assertLogin(RoleEnum.DIETITIAN, "/panel/dietitian_dashboard");
+    }
+
+    @DisplayName("Hasta bilgileriyle doktor rolü seçilirse giriş reddedilir")
+    @Test
+    void patientCannotSignInAsDoctor() {
+        User patient = new User();
+        patient.setRole(RoleEnum.PATIENT);
+        when(repository.login("demo", "test-pass", "PATIENT")).thenReturn(patient);
+        credentials("demo", "test-pass", RoleEnum.DOCTOR);
+
+        assertNull(service.login());
+        verify(repository).login("demo", "test-pass", "DOCTOR");
+        assertNull(request.getSession().getAttribute("user"));
+        assertEquals("Giriş başarısız!", request.getAttribute("notice"));
+    }
+
+
+    @DisplayName("hatalı şifre ile giriş denemesi")
     @Test
     void wrongPasswordShowsError() {
         assertRejected("demo", "wrong-pass");
     }
 
+    @DisplayName("bilinmeyen kullanıcı ile giriş denemesi")
     @Test
     void unknownUserShowsError() {
         assertRejected("unknown", "test-pass");
     }
 
+    @DisplayName("çıkış yapıldığında oturum geçersiz kılınır ve önbelleğe alınmış kullanıcı temizlenir")
     @Test
     void logoutInvalidatesSessionAndClearsCachedUser() {
         User user = new User();
@@ -80,6 +104,7 @@ class LoginServiceTest {
         assertNull(service.getLoggedInUser());
     }
 
+    @DisplayName("başarılı giriş yapıldığında mevcut oturum kimliği değiştirilir")
     @Test
     void successfulLoginChangesExistingSessionId() {
         String originalId = request.getSession().getId();

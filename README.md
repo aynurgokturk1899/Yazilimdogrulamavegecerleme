@@ -1,5 +1,9 @@
 # Sağlık takip uygulaması
 
+[Geliştirme promptları, kabul kriterleri ve test eşleştirmeleri](prompts/README.md)
+
+[2 Ocak yerel test sonuçları ve kontrollü hata örneği](docs/local-2027-01-02/README.md)
+
 Spring Boot MVC, Thymeleaf ve JPA ile çalışan uygulama için Java 21 ve Maven Wrapper kullanılır.
 ## PostgreSQL ile normal kullanım
 
@@ -51,6 +55,7 @@ PowerShell'de komutları sırayla çalıştırın ve hata olursa sonraki aşamay
 .\mvnw.cmd -B -ntp '-Dtest=BrowserE2E' test
 python -m venv target/agent-env
 .\target\agent-env\Scripts\python.exe -m pip install -r ci/requirements.txt
+.\target\agent-env\Scripts\python.exe ci/test_agent.py
 .\target\agent-env\Scripts\python.exe ci/agent.py target/demo6.jar
 .\target\agent-env\Scripts\python.exe ci/deploy.py target/demo6.jar
 ```
@@ -59,6 +64,8 @@ python -m venv target/agent-env
 Model, A/B/C etiketlerinin puanlarına göre seçim yapar. Ajan girdileri geçici hasta hesabıyla uygulamaya gönderir.
 Başarı kararı HTTP kodu ve yanıt metni için önceden tanımlanmış kurallara dayanır.
 Model çalışmazsa aşama başarısız olur. Gerçek hasta verileri veya harici LLM API anahtarı gerekmez.
+
+Bir HTTP yanıtı beklentiyle uyuşmazsa ajan, o istek sırasında günlüğe eklenen bölümden istisna sınıflarını çıkarır. Model HTTP durumu, eksik metinler ve bu sınıflar üzerinden ilk incelenecek noktayı önerir. JSON raporundaki `diagnosis` alanı bir öneridir. Test kararı değişmez ve başarısız koşu dağıtımı engeller.
 `target/agent-report.json` her seçim için puanları, girdiyi, beklenen ifadeyi ve gerçek yanıtı içerir.
 
 ## JaCoCo ve Allure
